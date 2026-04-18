@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SORA — STREETWEAR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #000; --neon: #39FF14;
+      --neon-dim: rgba(57,255,20,0.15); --neon-mid: rgba(57,255,20,0.4);
+      --white: #fff; --gray: #888;
+      --border-glass: rgba(255,255,255,0.08);
+      --font-head: 'Oswald', sans-serif; --font-mono: 'Space Mono', monospace;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--white); font-family: var(--font-head); overflow-x: hidden; cursor: none; }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999; mix-blend-mode: overlay; opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+    #cursor { width:12px;height:12px;background:var(--neon);border-radius:50%;position:fixed;pointer-events:none;z-index:10000;transform:translate(-50%,-50%);box-shadow:0 0 12px var(--neon),0 0 24px var(--neon); }
+    #cursor-ring { width:36px;height:36px;border:1px solid rgba(57,255,20,.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .15s ease; }
+    ::-webkit-scrollbar{width:3px} ::-webkit-scrollbar-track{background:#000} ::-webkit-scrollbar-thumb{background:var(--neon)}
+
+    /* NAVBAR */
+    nav { position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:rgba(0,0,0,.4);backdrop-filter:blur(20px);border-bottom:1px solid var(--border-glass);transition:all .3s; }
+    nav.scrolled { padding:12px 48px;background:rgba(0,0,0,.85); }
+    .nav-logo { font-size:28px;font-weight:700;letter-spacing:8px;text-transform:uppercase; }
+    .nav-logo span { color:var(--neon); }
+    .nav-links { display:flex;align-items:center;gap:36px;list-style:none; }
+    .nav-links a { color:var(--gray);text-decoration:none;font-size:13px;font-weight:500;letter-spacing:3px;text-transform:uppercase;transition:color .2s;position:relative; }
+    .nav-links a::after { content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--neon);transition:width .3s; }
+    .nav-links a:hover { color:var(--white); } .nav-links a:hover::after { width:100%; }
+    .nav-auth { display:flex;align-items:center;gap:16px; }
+    #auth-status { font-family:var(--font-mono);font-size:11px;color:var(--neon);letter-spacing:1px; }
+    .btn-nav { font-family:var(--font-head);font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:9px 22px;border:1px solid var(--neon);background:transparent;color:var(--neon);cursor:none;transition:all .25s;position:relative;overflow:hidden; }
+    .btn-nav::before { content:'';position:absolute;inset:0;background:var(--neon);transform:translateX(-101%);transition:transform .25s;z-index:-1; }
+    .btn-nav:hover { color:#000; } .btn-nav:hover::before { transform:translateX(0); }
+
+    /* HERO */
+    #hero { min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:120px 48px 60px;position:relative;overflow:hidden; }
+    .hero-bg-text { position:absolute;top:50%;right:-20px;transform:translateY(-50%);font-size:clamp(120px,22vw,340px);font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(57,255,20,.07);letter-spacing:-10px;text-transform:uppercase;pointer-events:none;user-select:none;white-space:nowrap; }
+    .hero-tag { font-family:var(--font-mono);font-size:11px;letter-spacing:5px;color:var(--neon);text-transform:uppercase;margin-bottom:20px;opacity:0;animation:fadeUp .8s .2s forwards; }
+    .hero-title { font-size:clamp(56px,10vw,140px);font-weight:700;line-height:.9;text-transform:uppercase;letter-spacing:-2px;margin-bottom:32px;opacity:0;animation:fadeUp .8s .4s forwards; }
+    .hero-title em { font-style:normal;color:var(--neon);text-shadow:0 0 40px rgba(57,255,20,.5); }
+    .hero-sub { font-family:var(--font-mono);font-size:13px;color:var(--gray);letter-spacing:1px;line-height:1.8;max-width:400px;margin-bottom:48px;opacity:0;animation:fadeUp .8s .6s forwards; }
+    .hero-cta { display:flex;gap:20px;align-items:center;opacity:0;animation:fadeUp .8s .8s forwards;flex-wrap:wrap; }
+    .btn-primary { font-size:13px;font-weight:600;letter-spacing:4px;text-transform:uppercase;padding:18px 48px;background:var(--neon);color:#000;border:none;cursor:none;transition:all .3s;box-shadow:0 0 30px rgba(57,255,20,.3); }
+    .btn-primary:hover { box-shadow:0 0 50px rgba(57,255,20,.6);transform:translateY(-2px); }
+    .hero-stats { position:absolute;right:48px;bottom:60px;display:flex;flex-direction:column;gap:24px;opacity:0;animation:fadeLeft .8s 1s forwards; }
+    .stat { text-align:right; } .stat-num { font-size:32px;font-weight:700;color:var(--neon); }
+    .stat-label { font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--gray);text-transform:uppercase; }
+    .hero-scroll { position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--gray);opacity:0;animation:fadeUp 1s 1.2s forwards; }
+    .scroll-line { width:1px;height:50px;background:linear-gradient(to bottom,var(--neon),transparent);animation:scrollPulse 2s infinite; }
+    @keyframes scrollPulse { 0%,100%{opacity:1;height:50px}50%{opacity:.3;height:30px} }
+
+    /* MARQUEE */
+    .marquee-section { padding:20px 0;border-top:1px solid var(--border-glass);border-bottom:1px solid var(--border-glass);overflow:hidden;background:var(--neon-dim); }
+    .marquee-track { display:flex;gap:48px;animation:marquee 20s linear infinite;width:max-content; }
+    .marquee-item { font-size:13px;font-weight:500;letter-spacing:5px;text-transform:uppercase;color:var(--neon);white-space:nowrap;display:flex;align-items:center;gap:48px; }
+    .marquee-item::after { content:'✦';font-size:8px; }
+    @keyframes marquee { from{transform:translateX(0)}to{transform:translateX(-50%)} }
+
+    /* SECTIONS */
+    section { padding:100px 48px; }
+    .section-label { font-family:var(--font-mono);font-size:11px;letter-spacing:5px;color:var(--neon);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:12px; }
+    .section-label::before { content:'';display:block;width:30px;height:1px;background:var(--neon); }
+    .section-title { font-size:clamp(36px,5vw,72px);font-weight:700;text-transform:uppercase;line-height:.95;letter-spacing:-1px;margin-bottom:60px; }
+    .reveal { opacity:0;transform:translateY(50px);transition:opacity .8s ease,transform .8s ease; }
+    .reveal.visible { opacity:1;transform:translateY(0); }
+    .reveal-left { opacity:0;transform:translateX(-50px);transition:opacity .8s ease,transform .8s ease; }
+    .reveal-left.visible { opacity:1;transform:translateX(0); }
+
+    /* PRODUCTS */
+    .products-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px; }
+    .product-card { background:#050505;position:relative;overflow:hidden;border:1px solid var(--border-glass);opacity:0;transform:translateY(40px);transition:opacity .6s ease,transform .6s ease,border-color .3s; }
+    .product-card.visible { opacity:1;transform:translateY(0); }
+    .product-card:hover { border-color:rgba(57,255,20,.3); }
+    .card-img-wrap { width:100%;aspect-ratio:3/4;overflow:hidden;position:relative;background:#0a0a0a; }
+    .card-img-wrap img { width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.25,.46,.45,.94);filter:grayscale(20%); }
+    .product-card:hover .card-img-wrap img { transform:scale(1.08);filter:grayscale(0%); }
+    .card-placeholder { width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d0d0d,#1a1a1a);transition:transform .6s; }
+    .product-card:hover .card-placeholder { transform:scale(1.04); }
+    .card-badge { position:absolute;top:16px;left:16px;font-family:var(--font-mono);font-size:10px;letter-spacing:2px;padding:5px 12px;background:var(--neon);color:#000;text-transform:uppercase;font-weight:700; }
+    .card-overlay { position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9) 0%,transparent 50%);pointer-events:none; }
+    .card-body { padding:24px; }
+    .card-category { font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--gray);text-transform:uppercase;margin-bottom:8px; }
+    .card-name { font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px; }
+    .card-desc { font-family:var(--font-mono);font-size:11px;color:var(--gray);line-height:1.7;margin-bottom:20px; }
+    .card-price { font-size:26px;font-weight:700;color:var(--neon);text-shadow:0 0 20px rgba(57,255,20,.5);margin-bottom:20px; }
+    .option-label { font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--gray);text-transform:uppercase;margin-bottom:10px; }
+    .size-tiles { display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap; }
+    .size-tile { font-family:var(--font-mono);font-size:11px;font-weight:700;padding:7px 12px;border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--gray);cursor:none;transition:all .2s;letter-spacing:1px; }
+    .size-tile:hover { border-color:var(--neon);color:var(--white); }
+    .size-tile.active { border-color:var(--neon);background:var(--neon-dim);color:var(--neon);box-shadow:0 0 12px rgba(57,255,20,.2); }
+    .color-tiles { display:flex;gap:10px;margin-bottom:24px; }
+    .color-tile { width:26px;height:26px;border-radius:50%;cursor:none;transition:all .2s;position:relative;border:2px solid transparent; }
+    .color-tile::after { content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid transparent;transition:border-color .2s; }
+    .color-tile.active::after { border-color:var(--neon); }
+    .color-tile:hover { transform:scale(1.2); }
+    .btn-order { width:100%;font-family:var(--font-head);font-size:13px;font-weight:600;letter-spacing:4px;text-transform:uppercase;padding:16px;background:transparent;border:1px solid var(--neon);color:var(--neon);cursor:none;position:relative;overflow:hidden;transition:all .3s;box-shadow:0 0 15px rgba(57,255,20,.15),inset 0 0 15px rgba(57,255,20,.05); }
+    .btn-order::before { content:'';position:absolute;inset:0;background:var(--neon);transform:translateY(101%);transition:transform .3s cubic-bezier(.23,1,.32,1); }
+    .btn-order span { position:relative;z-index:1; }
+    .btn-order:hover { color:#000;box-shadow:0 0 40px rgba(57,255,20,.4); }
+    .btn-order:hover::before { transform:translateY(0); }
+
+    /* CART */
+    #cart-overlay { position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .3s; }
+    #cart-overlay.open { opacity:1;pointer-events:all; }
+    .cart-modal { background:#080808;border:1px solid rgba(57,255,20,.3);max-width:460px;width:90%;padding:40px;position:relative;box-shadow:0 0 80px rgba(57,255,20,.1); }
+    .cart-close { position:absolute;top:20px;right:20px;background:none;border:none;color:var(--gray);font-size:24px;cursor:none;font-family:var(--font-mono);transition:color .2s; }
+    .cart-close:hover { color:var(--white); }
+    .cart-title { font-size:24px;font-weight:700;text-transform:uppercase;letter-spacing:4px;margin-bottom:8px; }
+    .cart-subtitle { font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--neon);text-transform:uppercase;margin-bottom:30px; }
+    .cart-divider { height:1px;background:var(--border-glass);margin:20px 0; }
+    .cart-row { display:flex;justify-content:space-between;align-items:center;margin-bottom:14px; }
+    .cart-row-label { font-family:var(--font-mono);font-size:11px;letter-spacing:2px;color:var(--gray);text-transform:uppercase; }
+    .cart-row-value { font-size:16px;font-weight:600; }
+    .cart-row-value.neon { color:var(--neon); }
+    .cart-total-row { display:flex;justify-content:space-between;align-items:center;margin-top:24px; }
+    .cart-total-label { font-size:18px;font-weight:600;text-transform:uppercase;letter-spacing:2px; }
+    .cart-total-price { font-size:32px;font-weight:700;color:var(--neon);text-shadow:0 0 20px rgba(57,255,20,.5); }
+    .btn-whatsapp { display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:28px;padding:18px;background:var(--neon);border:none;color:#000;font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;text-decoration:none;cursor:none;transition:all .3s;box-shadow:0 0 30px rgba(57,255,20,.3); }
+    .btn-whatsapp:hover { box-shadow:0 0 60px rgba(57,255,20,.6);transform:translateY(-2px); }
+    .wa-icon { width:20px;height:20px;flex-shrink:0; }
+
+    /* AUTH */
+    #auth-overlay { position:fixed;inset:0;z-index:6000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.9);backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .3s; }
+    #auth-overlay.open { opacity:1;pointer-events:all; }
+    .auth-modal { background:#060606;border:1px solid var(--border-glass);max-width:400px;width:90%;padding:48px 40px;position:relative; }
+    .auth-logo { font-size:36px;font-weight:700;letter-spacing:10px;text-transform:uppercase;text-align:center;margin-bottom:8px; }
+    .auth-logo span { color:var(--neon); }
+    .auth-tagline { font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--gray);text-align:center;text-transform:uppercase;margin-bottom:36px; }
+    .auth-input { width:100%;padding:14px 16px;background:rgba(255,255,255,.03);border:1px solid var(--border-glass);color:var(--white);font-family:var(--font-mono);font-size:13px;outline:none;margin-bottom:14px;transition:border-color .2s; }
+    .auth-input:focus { border-color:var(--neon); } .auth-input::placeholder { color:rgba(255,255,255,.2); }
+    .btn-auth { width:100%;padding:16px;background:var(--neon);border:none;color:#000;font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;cursor:none;margin-bottom:16px; }
+    .auth-note { font-family:var(--font-mono);font-size:10px;color:var(--gray);text-align:center; }
+    .auth-close { position:absolute;top:16px;right:16px;background:none;border:none;color:var(--gray);font-size:20px;cursor:none;font-family:var(--font-mono); }
+
+    /* ABOUT */
+    #about { display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center; }
+    .about-visual { aspect-ratio:3/4;overflow:hidden;background:#080808;border:1px solid var(--border-glass); }
+    .about-visual-inner { width:100%;height:100%;background:linear-gradient(135deg,rgba(57,255,20,.05) 0%,transparent 50%),repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(57,255,20,.02) 40px,rgba(57,255,20,.02) 41px);display:flex;align-items:center;justify-content:center; }
+    .about-visual-text { font-size:clamp(80px,12vw,180px);font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(57,255,20,.15);text-transform:uppercase;writing-mode:vertical-rl;letter-spacing:20px; }
+    .manifesto-text { font-size:clamp(18px,2.5vw,26px);font-weight:300;line-height:1.6;color:rgba(255,255,255,.75);margin-bottom:32px; }
+    .manifesto-text strong { color:var(--white);font-weight:700; } .manifesto-text em { color:var(--neon);font-style:normal; }
+
+    /* FOOTER */
+    footer { padding:60px 48px 40px;border-top:1px solid var(--border-glass);display:grid;grid-template-columns:1fr auto 1fr;gap:40px;align-items:start; }
+    .footer-logo { font-size:48px;font-weight:700;letter-spacing:12px;text-transform:uppercase;grid-column:2;text-align:center; }
+    .footer-logo span { color:var(--neon); }
+    .footer-tagline { font-family:var(--font-mono);font-size:10px;letter-spacing:4px;color:var(--gray);text-align:center;text-transform:uppercase;margin-top:8px; }
+    .footer-bottom { grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-top:40px;border-top:1px solid var(--border-glass);flex-wrap:wrap;gap:16px; }
+    .footer-copy { font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--gray);text-transform:uppercase; }
+    .footer-links { display:flex;gap:24px; }
+    .footer-links a { font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--gray);text-decoration:none;text-transform:uppercase;transition:color .2s; }
+    .footer-links a:hover { color:var(--neon); }
+
+    /* TOAST */
+    #toast { position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:#0a0a0a;border:1px solid var(--neon);color:var(--neon);font-family:var(--font-mono);font-size:12px;letter-spacing:2px;padding:14px 28px;z-index:18000;transition:transform .4s cubic-bezier(.23,1,.32,1);white-space:nowrap;box-shadow:0 0 30px rgba(57,255,20,.2); }
+    #toast.show { transform:translateX(-50%) translateY(0); }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeLeft { from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)} }
+
+    /* ════════════════════════════════════════
+       ADMIN PANEL
+    ════════════════════════════════════════ */
+    #admin-overlay { position:fixed;inset:0;z-index:15000;background:#000;opacity:0;pointer-events:none;transition:opacity .3s;overflow-y:auto; }
+    #admin-overlay.open { opacity:1;pointer-events:all; }
+    .admin-wrap { max-width:1100px;margin:0 auto;padding:36px 24px 100px; }
+
+    .admin-topbar { display:flex;align-items:center;justify-content:space-between;padding-bottom:28px;border-bottom:1px solid rgba(57,255,20,.15);margin-bottom:36px; }
+    .admin-logo-txt { font-size:20px;font-weight:700;letter-spacing:6px;text-transform:uppercase; }
+    .admin-logo-txt span { color:var(--neon); }
+    .admin-badge-lbl { font-family:var(--font-mono);font-size:10px;letter-spacing:3px;padding:4px 14px;border:1px solid var(--neon);color:var(--neon); }
+    .btn-back { font-family:var(--font-head);font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:10px 22px;border:1px solid rgba(255,255,255,.15);background:transparent;color:var(--gray);cursor:pointer;transition:all .2s; }
+    .btn-back:hover { color:var(--white);border-color:var(--white); }
+
+    /* Login screen */
+    #admin-login { max-width:380px;margin:60px auto;text-align:center; }
+    .adm-login-t { font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:6px;margin-bottom:6px; }
+    .adm-login-s { font-family:var(--font-mono);font-size:11px;color:var(--gray);letter-spacing:3px;margin-bottom:32px;text-transform:uppercase; }
+    .adm-inp { width:100%;padding:13px 15px;margin-bottom:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:var(--white);font-family:var(--font-mono);font-size:13px;outline:none;transition:border-color .2s; }
+    .adm-inp:focus { border-color:var(--neon); }
+    .adm-inp::placeholder { color:rgba(255,255,255,.2); }
+    .btn-adm-login { width:100%;padding:15px;background:var(--neon);border:none;color:#000;font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;cursor:pointer;margin-bottom:14px;transition:box-shadow .3s;box-shadow:0 0 20px rgba(57,255,20,.2); }
+    .btn-adm-login:hover { box-shadow:0 0 40px rgba(57,255,20,.5); }
+    .adm-login-note { font-family:var(--font-mono);font-size:10px;color:var(--gray); }
+
+    /* Dashboard */
+    #admin-dash { display:none; }
+    #admin-dash.on { display:block; }
+
+    /* Tabs */
+    .adm-tabs { display:flex;gap:2px;margin-bottom:32px;border-bottom:1px solid rgba(255,255,255,.06); }
+    .adm-tab { font-family:var(--font-head);font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:12px 22px;background:transparent;border:none;color:var(--gray);cursor:pointer;transition:all .2s;border-bottom:2px solid transparent;margin-bottom:-1px; }
+    .adm-tab:hover { color:var(--white); }
+    .adm-tab.on { color:var(--neon);border-bottom-color:var(--neon); }
+    .adm-panel { display:none; }
+    .adm-panel.on { display:block; }
+
+    .adm-section-h { font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:4px;margin-bottom:20px;color:var(--white);display:flex;align-items:center;gap:12px; }
+    .adm-section-h::after { content:'';flex:1;height:1px;background:rgba(255,255,255,.05); }
+
+    /* Product cards in admin */
+    .adm-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px; }
+    .adm-card { background:#090909;border:1px solid rgba(255,255,255,.06);padding:18px;transition:border-color .2s; }
+    .adm-card:hover { border-color:rgba(57,255,20,.15); }
+    .adm-card-top { display:flex;justify-content:space-between;align-items:center;margin-bottom:14px; }
+    .adm-card-name { font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:2px; }
+    .adm-card-btns { display:flex;gap:6px; }
+
+    /* Image upload box */
+    .adm-img-box { width:100%;height:110px;background:#0a0a0a;border:1px dashed rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;margin-bottom:12px;cursor:pointer;transition:border-color .2s;position:relative;overflow:hidden; }
+    .adm-img-box:hover { border-color:var(--neon); }
+    .adm-img-box img { width:100%;height:100%;object-fit:cover; }
+    .adm-img-lbl { font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--gray);text-transform:uppercase;text-align:center;pointer-events:none; }
+
+    /* Form elements */
+    .adm-f { margin-bottom:10px; }
+    .adm-f label { display:block;font-family:var(--font-mono);font-size:9px;letter-spacing:3px;color:var(--gray);text-transform:uppercase;margin-bottom:5px; }
+    .adm-f input,.adm-f textarea,.adm-f select { width:100%;padding:9px 11px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--white);font-family:var(--font-mono);font-size:11px;outline:none;transition:border-color .2s; }
+    .adm-f input:focus,.adm-f textarea:focus { border-color:var(--neon); }
+    .adm-f textarea { resize:vertical;min-height:54px; }
+    .adm-row { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+
+    /* Colors */
+    .colors-ed { display:flex;flex-direction:column;gap:6px;margin-bottom:8px; }
+    .c-row { display:flex;align-items:center;gap:7px; }
+    .c-row input[type=text] { flex:1;padding:7px 9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--white);font-family:var(--font-mono);font-size:11px;outline:none; }
+    .c-row input[type=text]:focus { border-color:var(--neon); }
+    .c-row input[type=color] { width:32px;height:32px;border:1px solid rgba(255,255,255,.1);background:transparent;padding:2px;cursor:pointer; }
+    .btn-rm { background:rgba(255,50,50,.1);border:1px solid rgba(255,50,50,.2);color:#ff5555;font-family:var(--font-mono);font-size:10px;padding:4px 8px;cursor:pointer; }
+    .btn-add-c { background:transparent;border:1px dashed rgba(57,255,20,.25);color:var(--neon);font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:7px;width:100%;cursor:pointer;transition:all .2s;margin-top:3px; }
+    .btn-add-c:hover { background:var(--neon-dim); }
+
+    /* Sizes */
+    .sizes-ed { display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px; }
+    .s-tag { display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:4px 9px; }
+    .s-tag span { font-family:var(--font-mono);font-size:10px;letter-spacing:2px; }
+    .s-tag button { background:none;border:none;color:rgba(255,80,80,.7);cursor:pointer;font-size:11px;line-height:1; }
+    .s-add { display:flex;gap:7px;margin-top:3px; }
+    .s-inp { flex:1;padding:7px 9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--white);font-family:var(--font-mono);font-size:11px;outline:none;text-transform:uppercase; }
+    .s-inp:focus { border-color:var(--neon); }
+    .btn-add-s { background:var(--neon-dim);border:1px solid var(--neon);color:var(--neon);font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:7px 14px;cursor:pointer; }
+    .btn-add-s:hover { background:var(--neon);color:#000; }
+
+    /* Buttons */
+    .btn-sv { font-family:var(--font-head);font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:10px 18px;background:var(--neon);border:none;color:#000;cursor:pointer;transition:all .2s; }
+    .btn-sv:hover { box-shadow:0 0 20px rgba(57,255,20,.4); }
+    .btn-dl { font-family:var(--font-head);font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:10px 18px;background:transparent;border:1px solid rgba(255,80,80,.35);color:#ff5555;cursor:pointer;transition:all .2s; }
+    .btn-dl:hover { background:rgba(255,80,80,.1); }
+    .btn-tg { font-family:var(--font-head);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:8px 14px;background:transparent;border:1px solid rgba(255,255,255,.12);color:var(--gray);cursor:pointer;transition:all .2s; }
+    .btn-tg.hidden-p { border-color:rgba(255,200,0,.3);color:rgba(255,200,0,.7); }
+    .btn-tg:hover { border-color:var(--white);color:var(--white); }
+
+    /* Settings */
+    .set-grid { display:grid;grid-template-columns:1fr 1fr;gap:20px; }
+    .set-card { background:#090909;border:1px solid rgba(255,255,255,.06);padding:22px; }
+    .set-title { font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:3px;margin-bottom:18px;color:var(--neon); }
+    .btn-set-sv { margin-top:14px;font-family:var(--font-head);font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:11px 24px;background:var(--neon);border:none;color:#000;cursor:pointer;transition:all .2s; }
+    .btn-set-sv:hover { box-shadow:0 0 20px rgba(57,255,20,.4); }
+    .dot { width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px; }
+    .dot.on { background:var(--neon);box-shadow:0 0 8px var(--neon); }
+
+    /* Add product form */
+    .add-form { background:#090909;border:1px solid rgba(57,255,20,.12);padding:26px;margin-bottom:20px; }
+    .add-form-title { font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:4px;margin-bottom:18px;color:var(--neon); }
+
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      nav{padding:16px 24px} nav.scrolled{padding:12px 24px} .nav-links{display:none}
+      #hero{padding:100px 24px 80px} .hero-stats{display:none}
+      section{padding:70px 24px} #about{grid-template-columns:1fr;gap:40px}
+      .about-visual{aspect-ratio:4/3;max-height:280px}
+      footer{grid-template-columns:1fr;text-align:center;padding:48px 24px 32px}
+      .footer-logo{grid-column:1} .footer-bottom{justify-content:center;flex-direction:column;text-align:center}
+      .products-grid{grid-template-columns:1fr} .cart-modal{padding:28px 24px}
+      .adm-grid{grid-template-columns:1fr} .set-grid{grid-template-columns:1fr} .adm-row{grid-template-columns:1fr}
+    }
+    @media(max-width:480px){.hero-title{font-size:48px}}
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════
+     ADMIN OVERLAY
+══════════════════════════════════════════════════ -->
+<div id="admin-overlay">
+  <div class="admin-wrap">
+
+    <div class="admin-topbar">
+      <div>
+        <div class="admin-logo-txt">SO<span>R</span>A <span style="font-size:12px;color:var(--gray);letter-spacing:4px">ADMIN</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <span class="admin-badge-lbl">لوحة التحكم</span>
+        <button class="btn-back" onclick="closeAdmin()">← العودة للمتجر</button>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="admin-login">
+      <div class="adm-login-t">SO<span style="color:var(--neon)">R</span>A</div>
+      <div class="adm-login-s">Admin Access</div>
+      <input class="adm-inp" type="password" id="adm-pass-inp" placeholder="كلمة المرور" />
+      <button class="btn-adm-login" onclick="adminLogin()">دخول</button>
+      <div class="adm-login-note">كلمة المرور الافتراضية: <strong style="color:var(--neon)">sora2026</strong></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="admin-dash">
+      <div class="adm-tabs">
+        <button class="adm-tab on" onclick="switchTab('products')">📦 المنتجات</button>
+        <button class="adm-tab" onclick="switchTab('add')">➕ منتج جديد</button>
+        <button class="adm-tab" onclick="switchTab('settings')">⚙️ الإعدادات</button>
+      </div>
+
+      <!-- TAB: PRODUCTS -->
+      <div class="adm-panel on" id="tab-products">
+        <div class="adm-section-h">إدارة المنتجات</div>
+        <div class="adm-grid" id="adm-products-grid"></div>
+      </div>
+
+      <!-- TAB: ADD -->
+      <div class="adm-panel" id="tab-add">
+        <div class="adm-section-h">إضافة منتج جديد</div>
+        <div class="add-form">
+          <div class="add-form-title">+ منتج جديد</div>
+          <!-- Image -->
+          <div class="adm-f">
+            <label>صورة المنتج</label>
+            <div class="adm-img-box" id="new-img-box" onclick="document.getElementById('new-img-file').click()">
+              <img id="new-img-preview" src="" style="display:none;width:100%;height:100%;object-fit:cover" />
+              <div id="new-img-lbl" class="adm-img-lbl">📷 اضغط لرفع صورة</div>
+              <input type="file" id="new-img-file" accept="image/*" style="display:none" onchange="prevNewImg(this)" />
+            </div>
+          </div>
+          <div class="adm-row">
+            <div class="adm-f"><label>اسم المنتج *</label><input type="text" id="n-name" placeholder="VOID OVERSIZED TEE" /></div>
+            <div class="adm-f"><label>الفئة</label><input type="text" id="n-cat" placeholder="T-Shirts" /></div>
+          </div>
+          <div class="adm-f"><label>الوصف</label><textarea id="n-desc" placeholder="وصف المنتج..."></textarea></div>
+          <div class="adm-row">
+            <div class="adm-f"><label>السعر (دج) *</label><input type="number" id="n-price" placeholder="8900" /></div>
+            <div class="adm-f"><label>السعر (€)</label><input type="number" id="n-eur" placeholder="59" /></div>
+          </div>
+          <div class="adm-f"><label>الشارة</label><input type="text" id="n-badge" placeholder="NEW DROP" /></div>
+          <!-- Colors -->
+          <div class="adm-f">
+            <label>الألوان</label>
+            <div class="colors-ed" id="n-colors-ed"></div>
+            <button class="btn-add-c" onclick="addNewColorRow()">+ إضافة لون</button>
+          </div>
+          <!-- Sizes -->
+          <div class="adm-f">
+            <label>المقاسات</label>
+            <div class="sizes-ed" id="n-sizes-ed"></div>
+            <div class="s-add">
+              <input class="s-inp" type="text" id="n-size-inp" placeholder="XL" maxlength="5" />
+              <button class="btn-add-s" onclick="addNewSize()">+ إضافة</button>
+            </div>
+          </div>
+          <button class="btn-sv" style="width:100%;padding:15px;font-size:13px" onclick="saveNewProduct()">حفظ المنتج ✓</button>
+        </div>
+      </div>
+
+      <!-- TAB: SETTINGS -->
+      <div class="adm-panel" id="tab-settings">
+        <div class="adm-section-h">إعدادات المتجر</div>
+        <div class="set-grid">
+          <div class="set-card">
+            <div class="set-title">📱 رقم واتساب البائع</div>
+            <div class="adm-f"><label>الرقم مع رمز الدولة</label><input class="adm-inp" type="text" id="wa-num-inp" style="padding:9px 11px;font-size:12px" /></div>
+            <button class="btn-set-sv" onclick="saveWaNum()">حفظ الرقم</button>
+          </div>
+          <div class="set-card">
+            <div class="set-title">🔐 تغيير كلمة المرور</div>
+            <div class="adm-f"><label>الحالية</label><input class="adm-inp" type="password" id="old-pw" style="padding:9px 11px;font-size:12px" placeholder="••••••" /></div>
+            <div class="adm-f"><label>الجديدة</label><input class="adm-inp" type="password" id="new-pw" style="padding:9px 11px;font-size:12px" placeholder="••••••" /></div>
+            <button class="btn-set-sv" onclick="changePass()">تغيير</button>
+          </div>
+          <div class="set-card">
+            <div class="set-title">ℹ️ حالة المتجر</div>
+            <p style="font-family:var(--font-mono);font-size:11px;color:var(--gray);line-height:2.2">
+              <span class="dot on"></span>المتجر: نشط<br>
+              <span class="dot on"></span>واتساب: مفعّل<br>
+              <span id="prod-count-lbl"></span>
+            </p>
+          </div>
+          <div class="set-card">
+            <div class="set-title">🗑️ إعادة الضبط</div>
+            <p style="font-family:var(--font-mono);font-size:11px;color:var(--gray);line-height:1.8;margin-bottom:14px">يحذف كل التعديلات ويعيد المنتجات الأصلية. لا يمكن التراجع.</p>
+            <button class="btn-dl" style="width:100%" onclick="resetAll()">⚠ إعادة الضبط الكاملة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     STORE FRONT
+══════════════════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-logo">SO<span>R</span>A</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#products">Collection</a></li>
+    <li><a href="#about">Manifesto</a></li>
+  </ul>
+  <div class="nav-auth">
+    <span id="auth-status"></span>
+    <button class="btn-nav" id="auth-btn" onclick="handleAuthBtn()">LOGIN</button>
+  </div>
+</nav>
+
+<div id="auth-overlay">
+  <div class="auth-modal">
+    <button class="auth-close" onclick="closeAuth()">✕</button>
+    <div class="auth-logo">SO<span>R</span>A</div>
+    <div class="auth-tagline">Enter the underground</div>
+    <input class="auth-input" type="text" id="auth-user" placeholder="USERNAME" autocomplete="off" />
+    <input class="auth-input" type="password" id="auth-pass" placeholder="PASSWORD" autocomplete="off" />
+    <button class="btn-auth" onclick="doLogin()">ACCESS GRANTED</button>
+    <div class="auth-note">Any credentials work · Data stored locally</div>
+  </div>
+</div>
+
+<section id="hero">
+  <div class="hero-bg-text">SORA</div>
+  <div class="hero-tag">SS26 Collection — Algiers Drop</div>
+  <h1 class="hero-title">Wear The<br><em>Void.</em></h1>
+  <p class="hero-sub">Engineered for those who exist between worlds.<br>Oversized silhouettes. Zero compromise.</p>
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">SHOP NOW</button>
+    <a href="#about" style="font-family:var(--font-mono);font-size:11px;letter-spacing:3px;color:var(--gray);text-decoration:none;text-transform:uppercase">Our Manifesto →</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">2K+</div><div class="stat-label">Pieces Dropped</div></div>
+    <div class="stat"><div class="stat-num">48H</div><div class="stat-label">توصيل</div></div>
+    <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Style Codes</div></div>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div>SCROLL</div>
+</section>
+
+<div class="marquee-section"><div class="marquee-track" id="marqueeTrack"></div></div>
+
+<section id="products">
+  <div class="section-label">SS26 Drop</div>
+  <h2 class="section-title reveal">The<br>Collection</h2>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<div id="cart-overlay">
+  <div class="cart-modal">
+    <button class="cart-close" onclick="closeCart()">✕</button>
+    <div class="cart-title">Order Summary</div>
+    <div class="cart-subtitle">SORA — Algiers Drop SS26</div>
+    <div class="cart-divider"></div>
+    <div class="cart-row"><span class="cart-row-label">المنتج</span><span class="cart-row-value" id="c-product">—</span></div>
+    <div class="cart-row"><span class="cart-row-label">المقاس</span><span class="cart-row-value neon" id="c-size">—</span></div>
+    <div class="cart-row"><span class="cart-row-label">اللون</span><span class="cart-row-value" id="c-color">—</span></div>
+    <div class="cart-row"><span class="cart-row-label">السعر</span><span class="cart-row-value" id="c-unit">—</span></div>
+    <div class="cart-divider"></div>
+    <div class="cart-total-row">
+      <span class="cart-total-label">المجموع</span>
+      <div style="text-align:right">
+        <div class="cart-total-price" id="c-total">—</div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:rgba(57,255,20,.5);letter-spacing:2px" id="c-total-eur"></div>
+      </div>
+    </div>
+    <a id="wa-btn" href="#" target="_blank" rel="noopener" class="btn-whatsapp">
+      <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.555 4.117 1.528 5.847L0 24l6.335-1.508A11.956 11.956 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.89 0-3.663-.5-5.2-1.376L2.8 21.8l1.21-4.087A9.956 9.956 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      تأكيد الطلب عبر واتساب
+    </a>
+  </div>
+</div>
+
+<section>
+  <div id="about">
+    <div class="about-visual reveal-left">
+      <div class="about-visual-inner"><div class="about-visual-text">SORA</div></div>
+    </div>
+    <div class="about-content reveal">
+      <div class="section-label">Our Manifesto</div>
+      <h2 class="section-title" style="margin-bottom:32px">Born<br>From<br>Noise</h2>
+      <p class="manifesto-text"><strong>SORA</strong> — Japanese for "sky." But not the kind you see from the ground. The sky from 3AM rooftops. From neon-lit alleyways. From the space <em>between what you are and what you're becoming.</em></p>
+      <p class="manifesto-text">We don't make clothes. We engineer <strong>armor for the misunderstood.</strong> Every dropped shoulder, every raw hem — a signal to those who know.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div></div>
+  <div>
+    <div class="footer-logo">SO<span>R</span>A</div>
+    <div class="footer-tagline">Sky is not the limit — it's the beginning</div>
+  </div>
+  <div></div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 SORA Streetwear Algeria. All rights reserved.</div>
+    <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Returns</a><a href="#">Contact</a></div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════ -->
+<script>
+/* ── DEFAULT DATA ── */
+const DEFAULT_PRODUCTS = [
+  { id:1, name:"VOID OVERSIZED TEE", category:"T-Shirts", desc:"400gsm heavyweight cotton. Pre-washed. Drop shoulder.", price:8900, priceEur:59, badge:"NEW DROP", hidden:false, image:null,
+    colors:[{name:"Pitch Black",hex:"#0a0a0a"},{name:"Bone White",hex:"#e8e4de"},{name:"Acid Green",hex:"#39FF14"},{name:"Washed Slate",hex:"#4a5568"}],
+    sizes:["S","M","L","XL","XXL"] },
+  { id:2, name:"GRAVITY BAGGY PANT", category:"Bottoms", desc:"Relaxed ripstop. Cargo utility pockets. Tapered ankle.", price:11900, priceEur:79, badge:"BESTSELLER", hidden:false, image:null,
+    colors:[{name:"Carbon",hex:"#1c1c1c"},{name:"Khaki Raw",hex:"#8b7d6b"},{name:"Ink Navy",hex:"#1a1f35"}],
+    sizes:["S","M","L","XL","XXL"] },
+  { id:3, name:"STATIC HOODIE", category:"Outerwear", desc:"French terry 500gsm. Tunnel pockets. Oversized hood.", price:14900, priceEur:99, badge:"LIMITED", hidden:false, image:null,
+    colors:[{name:"Blackout",hex:"#050505"},{name:"Storm Grey",hex:"#3d3d3d"},{name:"Neon Signal",hex:"#39FF14"}],
+    sizes:["S","M","L","XL","XXL"] },
+  { id:4, name:"CIPHER CARGO SHORT", category:"Bottoms", desc:"Parachute nylon. Six-pocket system. Elastic cuff.", price:9500, priceEur:63, badge:"SS26", hidden:false, image:null,
+    colors:[{name:"Bone",hex:"#d4cfc8"},{name:"Blacktop",hex:"#111111"},{name:"Bark Brown",hex:"#5c4a35"}],
+    sizes:["S","M","L","XL","XXL"] }
+];
+
+const SK = 'sora_products', SET_K = 'sora_settings', ADM_K = 'sora_admin_pass';
+let PRODS = load(); let CFG = loadCfg();
+let selState = {}; initSel();
+
+function load(){ try{ const r=localStorage.getItem(SK); return r?JSON.parse(r):clone(DEFAULT_PRODUCTS); }catch(e){return clone(DEFAULT_PRODUCTS);} }
+function save(){ localStorage.setItem(SK, JSON.stringify(PRODS)); }
+function loadCfg(){ try{ const r=localStorage.getItem(SET_K); return r?JSON.parse(r):{waNumber:'213549940864'}; }catch(e){return {waNumber:'213549940864'};} }
+function saveCfg(){ localStorage.setItem(SET_K, JSON.stringify(CFG)); }
+function getPass(){ return localStorage.getItem(ADM_K)||'sora2026'; }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function initSel(){ selState={}; PRODS.forEach(p=>{ selState[p.id]={size:null,color:p.colors[0]?.name||''}; }); }
+
+/* ── MARQUEE ── */
+(function(){
+  const items=["توصيل مجاني عبر الجزائر","SS26 DROP","OVERSIZED IS A PHILOSOPHY","SORA STREETWEAR","الدفع عند الاستلام","PREMIUM CUTS","URBAN BRUTALISM","أسعار بالدينار الجزائري"];
+  const t=document.getElementById('marqueeTrack');
+  t.innerHTML=[...items,...items,...items].map(x=>`<span class="marquee-item">${x}</span>`).join('');
+})();
+
+/* ── RENDER STORE ── */
+function renderStore(){
+  const g=document.getElementById('productsGrid'); g.innerHTML='';
+  PRODS.filter(p=>!p.hidden).forEach((p,i)=>{
+    const card=document.createElement('div');
+    card.className='product-card'; card.id=`card-${p.id}`; card.style.transitionDelay=`${i*.12}s`;
+    const imgHTML = p.image
+      ? `<img src="${p.image}" alt="${p.name}" />`
+      : `<div class="card-placeholder" style="background:linear-gradient(135deg,#0d0d0d,#1a1a1a,#0d0d0d)"><span style="font-family:'Oswald',sans-serif;font-size:48px;font-weight:700;color:rgba(57,255,20,.1);letter-spacing:4px;text-transform:uppercase">${p.name.slice(0,4)}</span></div>`;
+    const dots=p.colors.map((c,ci)=>`<div class="color-tile ${ci===0?'active':''}" style="background:${c.hex};border-color:${isDark(c.hex)?'#444':c.hex}" title="${c.name}" onclick="selColor(${p.id},${ci},this,'${c.name}')"></div>`).join('');
+    const szs=p.sizes.map(s=>`<button class="size-tile" onclick="selSize(${p.id},'${s}',this)">${s}</button>`).join('');
+    card.innerHTML=`
+      <div class="card-img-wrap">${imgHTML}<div class="card-badge">${p.badge}</div><div class="card-overlay"></div></div>
+      <div class="card-body">
+        <div class="card-category">${p.category}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-price">${p.price.toLocaleString('fr-DZ')} DZD <span style="font-size:15px;color:rgba(57,255,20,.55);margin-left:6px">/ €${p.priceEur}</span></div>
+        <div class="option-label">SIZE</div><div class="size-tiles">${szs}</div>
+        <div class="option-label">COLOR</div><div class="color-tiles">${dots}</div>
+        <button class="btn-order" onclick="openCart(${p.id})"><span>ORDER NOW</span></button>
+      </div>`;
+    g.appendChild(card);
+  });
+  document.querySelectorAll('.product-card').forEach(el=>ro.observe(el));
+}
+
+function isDark(hex){ const c=hex.replace('#',''); if(c.length<6)return true; const r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16); return (r*299+g*587+b*114)/1000<80; }
+
+/* ── SELECTION ── */
+function selSize(id,size,el){ selState[id].size=size; document.getElementById(`card-${id}`).querySelectorAll('.size-tile').forEach(t=>t.classList.remove('active')); el.classList.add('active'); }
+function selColor(id,idx,el,name){ selState[id].color=name; document.getElementById(`card-${id}`).querySelectorAll('.color-tile').forEach(t=>t.classList.remove('active')); el.classList.add('active'); }
+
+/* ── CART ── */
+function openCart(id){
+  const p=PRODS.find(x=>x.id===id), s=selState[id];
+  if(!s.size){ showToast('⚠ الرجاء اختيار المقاس أولاً'); return; }
+  const col=s.color||p.colors[0]?.name||'—';
+  document.getElementById('c-product').textContent=p.name;
+  document.getElementById('c-size').textContent=s.size;
+  document.getElementById('c-color').textContent=col;
+  document.getElementById('c-unit').textContent=`${p.price.toLocaleString('fr-DZ')} DZD / €${p.priceEur}`;
+  document.getElementById('c-total').textContent=`${p.price.toLocaleString('fr-DZ')} DZD`;
+  document.getElementById('c-total-eur').textContent=`≈ €${p.priceEur}`;
+  const msg=`مرحباً SORA 👋\nأريد طلب: *${p.name}*\nالمقاس: *${s.size}*\nاللون: *${col}*\nالسعر: *${p.price.toLocaleString('fr-DZ')} دج / €${p.priceEur}*\nشكراً!`;
+  document.getElementById('wa-btn').href=`https://wa.me/${CFG.waNumber}?text=${encodeURIComponent(msg)}`;
+  document.getElementById('cart-overlay').classList.add('open'); document.body.style.overflow='hidden';
+}
+function closeCart(){ document.getElementById('cart-overlay').classList.remove('open'); document.body.style.overflow=''; }
+document.getElementById('cart-overlay').addEventListener('click',function(e){if(e.target===this)closeCart();});
+
+/* ── CUSTOMER AUTH ── */
+function handleAuthBtn(){ if(localStorage.getItem('sora_user')){localStorage.removeItem('sora_user');updateAuthUI();showToast('✓ تم تسجيل الخروج');}else openAuth(); }
+function openAuth(){ document.getElementById('auth-overlay').classList.add('open'); document.body.style.overflow='hidden'; setTimeout(()=>document.getElementById('auth-user').focus(),300); }
+function closeAuth(){ document.getElementById('auth-overlay').classList.remove('open'); document.body.style.overflow=''; }
+function doLogin(){ const u=document.getElementById('auth-user').value.trim(); if(!u){showToast('⚠ أدخل اسم المستخدم');return;} localStorage.setItem('sora_user',u); closeAuth(); updateAuthUI(); showToast(`✓ مرحباً، ${u}`); }
+function updateAuthUI(){ const u=localStorage.getItem('sora_user'); document.getElementById('auth-status').textContent=u?`WELCOME, ${u.toUpperCase()}`:''; document.getElementById('auth-btn').textContent=u?'LOGOUT':'LOGIN'; }
+document.getElementById('auth-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('auth-overlay').addEventListener('click',function(e){if(e.target===this)closeAuth();});
+
+/* ── ADMIN ── */
+let admOn=false;
+function openAdmin(){
+  document.getElementById('admin-overlay').classList.add('open'); document.body.style.overflow='hidden';
+  if(admOn) showDash(); else{ document.getElementById('admin-login').style.display='block'; document.getElementById('admin-dash').classList.remove('on'); }
+}
+function closeAdmin(){ document.getElementById('admin-overlay').classList.remove('open'); document.body.style.overflow=''; renderStore(); initSel(); }
+function adminLogin(){ const p=document.getElementById('adm-pass-inp').value; if(p===getPass()){admOn=true;showDash();}else showToast('⚠ كلمة المرور خاطئة'); }
+document.getElementById('adm-pass-inp').addEventListener('keydown',e=>{if(e.key==='Enter')adminLogin();});
+function showDash(){ document.getElementById('admin-login').style.display='none'; document.getElementById('admin-dash').classList.add('on'); document.getElementById('wa-num-inp').value=CFG.waNumber; renderAdmGrid(); updateAdmInfo(); initNewForm(); }
+function switchTab(n){ document.querySelectorAll('.adm-tab').forEach(t=>t.classList.remove('on')); document.querySelectorAll('.adm-panel').forEach(p=>p.classList.remove('on')); document.querySelector(`.adm-tab[onclick="switchTab('${n}')"]`).classList.add('on'); document.getElementById(`tab-${n}`).classList.add('on'); }
+function updateAdmInfo(){ document.getElementById('prod-count-lbl').innerHTML=`<span class="dot on"></span>المنتجات: ${PRODS.length}`; }
+
+/* ── ADMIN PRODUCT GRID ── */
+function renderAdmGrid(){
+  const g=document.getElementById('adm-products-grid'); g.innerHTML='';
+  PRODS.forEach(p=>{
+    const card=document.createElement('div'); card.className='adm-card'; card.id=`ac-${p.id}`;
+    const imgPrev=p.image?`<img src="${p.image}" style="width:100%;height:100%;object-fit:cover" />`:`<div class="adm-img-lbl">📷 لا توجد صورة<br><small style="font-size:9px;margin-top:4px;display:block">اضغط لرفع صورة</small></div>`;
+    const colsHTML=p.colors.map((c,ci)=>`<div class="c-row" id="cr-${p.id}-${ci}"><input type="color" value="${c.hex}" onchange="updColor(${p.id},${ci},'hex',this.value)" /><input type="text" value="${c.name}" placeholder="اسم اللون" onchange="updColor(${p.id},${ci},'name',this.value)" /><button class="btn-rm" onclick="rmColor(${p.id},${ci})">✕</button></div>`).join('');
+    const szHTML=p.sizes.map(s=>`<div class="s-tag"><span>${s}</span><button onclick="rmSize(${p.id},'${s}')">✕</button></div>`).join('');
+    card.innerHTML=`
+      <div class="adm-card-top"><div class="adm-card-name">${p.name}</div><div class="adm-card-btns"><button class="btn-tg ${p.hidden?'hidden-p':''}" onclick="togProd(${p.id})">${p.hidden?'إظهار':'إخفاء'}</button><button class="btn-dl" onclick="delProd(${p.id})">حذف</button></div></div>
+      <div class="adm-img-box" onclick="document.getElementById('ifile-${p.id}').click()">${imgPrev}<input type="file" id="ifile-${p.id}" accept="image/*" style="display:none" onchange="upImg(${p.id},this)" /></div>
+      <div class="adm-row"><div class="adm-f"><label>الاسم</label><input type="text" value="${p.name}" onchange="updF(${p.id},'name',this.value)" /></div><div class="adm-f"><label>الفئة</label><input type="text" value="${p.category}" onchange="updF(${p.id},'category',this.value)" /></div></div>
+      <div class="adm-f"><label>الوصف</label><textarea onchange="updF(${p.id},'desc',this.value)">${p.desc}</textarea></div>
+      <div class="adm-row"><div class="adm-f"><label>السعر (دج)</label><input type="number" value="${p.price}" onchange="updF(${p.id},'price',+this.value)" /></div><div class="adm-f"><label>السعر (€)</label><input type="number" value="${p.priceEur}" onchange="updF(${p.id},'priceEur',+this.value)" /></div></div>
+      <div class="adm-f"><label>الشارة</label><input type="text" value="${p.badge}" onchange="updF(${p.id},'badge',this.value)" /></div>
+      <div class="adm-f"><label>الألوان</label><div class="colors-ed" id="ced-${p.id}">${colsHTML}</div><button class="btn-add-c" onclick="addColorToProd(${p.id})">+ إضافة لون</button></div>
+      <div class="adm-f"><label>المقاسات</label><div class="sizes-ed" id="sed-${p.id}">${szHTML}</div><div class="s-add"><input class="s-inp" type="text" id="sinp-${p.id}" placeholder="XS" maxlength="5" /><button class="btn-add-s" onclick="addSizeToProd(${p.id})">+ إضافة</button></div></div>
+      <button class="btn-sv" style="width:100%;margin-top:6px" onclick="saveProd(${p.id})">حفظ التعديلات ✓</button>`;
+    g.appendChild(card);
+  });
+}
+
+/* ── PRODUCT OPERATIONS ── */
+function upImg(id,input){ const f=input.files[0]; if(!f)return; const r=new FileReader(); r.onload=e=>{ const p=PRODS.find(x=>x.id===id); if(p)p.image=e.target.result; const box=input.parentElement; box.innerHTML=`<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover" /><input type="file" id="ifile-${id}" accept="image/*" style="display:none" onchange="upImg(${id},this)" />`; showToast('✓ تم رفع الصورة'); }; r.readAsDataURL(f); }
+function updF(id,field,val){ const p=PRODS.find(x=>x.id===id); if(p)p[field]=val; }
+function updColor(id,ci,prop,val){ const p=PRODS.find(x=>x.id===id); if(p&&p.colors[ci])p.colors[ci][prop]=val; }
+function rmColor(id,ci){ const p=PRODS.find(x=>x.id===id); if(p){p.colors.splice(ci,1); renderAdmGrid();} }
+function addColorToProd(id){ const p=PRODS.find(x=>x.id===id); if(p){p.colors.push({name:'لون جديد',hex:'#ffffff'}); renderAdmGrid(); showToast('تمت الإضافة — اضغط حفظ');} }
+function rmSize(id,s){ const p=PRODS.find(x=>x.id===id); if(p){p.sizes=p.sizes.filter(x=>x!==s); renderAdmGrid();} }
+function addSizeToProd(id){ const inp=document.getElementById(`sinp-${id}`), v=inp.value.trim().toUpperCase(); if(!v)return; const p=PRODS.find(x=>x.id===id); if(p&&!p.sizes.includes(v)){p.sizes.push(v); inp.value=''; renderAdmGrid();}else showToast('⚠ المقاس موجود'); }
+function saveProd(id){ save(); showToast('✓ تم الحفظ بنجاح'); }
+function togProd(id){ const p=PRODS.find(x=>x.id===id); if(p){p.hidden=!p.hidden; save(); renderAdmGrid(); updateAdmInfo(); showToast(p.hidden?'⚠ تم الإخفاء':'✓ تم الإظهار');} }
+function delProd(id){ if(!confirm('حذف هذا المنتج نهائياً؟'))return; PRODS=PRODS.filter(x=>x.id!==id); save(); renderAdmGrid(); updateAdmInfo(); showToast('🗑 تم الحذف'); }
+
+/* ── NEW PRODUCT ── */
+let nImg=null, nColors=[{name:'Pitch Black',hex:'#0a0a0a'}], nSizes=['S','M','L','XL','XXL'];
+function initNewForm(){ nImg=null; nColors=[{name:'Pitch Black',hex:'#0a0a0a'}]; nSizes=['S','M','L','XL','XXL']; document.getElementById('new-img-preview').style.display='none'; document.getElementById('new-img-lbl').style.display='block'; renderNCols(); renderNSizes(); }
+function prevNewImg(input){ const f=input.files[0]; if(!f)return; const r=new FileReader(); r.onload=e=>{nImg=e.target.result; const img=document.getElementById('new-img-preview'); img.src=e.target.result; img.style.display='block'; document.getElementById('new-img-lbl').style.display='none';}; r.readAsDataURL(f); }
+function renderNCols(){ document.getElementById('n-colors-ed').innerHTML=nColors.map((c,i)=>`<div class="c-row"><input type="color" value="${c.hex}" onchange="nColors[${i}].hex=this.value" /><input type="text" value="${c.name}" placeholder="اسم اللون" onchange="nColors[${i}].name=this.value" /><button class="btn-rm" onclick="nColors.splice(${i},1);renderNCols()">✕</button></div>`).join(''); }
+function renderNSizes(){ document.getElementById('n-sizes-ed').innerHTML=nSizes.map(s=>`<div class="s-tag"><span>${s}</span><button onclick="nSizes=nSizes.filter(x=>x!=='${s}');renderNSizes()">✕</button></div>`).join(''); }
+function addNewColorRow(){ nColors.push({name:'لون جديد',hex:'#ffffff'}); renderNCols(); }
+function addNewSize(){ const inp=document.getElementById('n-size-inp'), v=inp.value.trim().toUpperCase(); if(!v)return; if(!nSizes.includes(v)){nSizes.push(v); inp.value=''; renderNSizes();}else showToast('⚠ موجود'); }
+function saveNewProduct(){
+  const name=document.getElementById('n-name').value.trim();
+  const price=+document.getElementById('n-price').value;
+  if(!name||!price){showToast('⚠ أدخل الاسم والسعر');return;}
+  if(!nColors.length){showToast('⚠ أضف لوناً');return;}
+  if(!nSizes.length){showToast('⚠ أضف مقاساً');return;}
+  PRODS.push({ id:Date.now(), name:name.toUpperCase(), category:document.getElementById('n-cat').value.trim()||'General', desc:document.getElementById('n-desc').value.trim(), price, priceEur:+document.getElementById('n-eur').value||0, badge:(document.getElementById('n-badge').value.trim()||'NEW').toUpperCase(), hidden:false, image:nImg, colors:clone(nColors), sizes:[...nSizes] });
+  save(); showToast(`✓ تمت إضافة "${name}"`); switchTab('products'); renderAdmGrid(); updateAdmInfo();
+  ['n-name','n-cat','n-desc','n-price','n-eur','n-badge'].forEach(id=>document.getElementById(id).value='');
+  initNewForm();
+}
+
+/* ── SETTINGS ── */
+function saveWaNum(){ const n=document.getElementById('wa-num-inp').value.trim().replace(/\D/g,''); if(!n){showToast('⚠ رقم غير صحيح');return;} CFG.waNumber=n; saveCfg(); showToast('✓ تم حفظ الرقم: '+n); }
+function changePass(){ const o=document.getElementById('old-pw').value, n=document.getElementById('new-pw').value; if(o!==getPass()){showToast('⚠ كلمة المرور الحالية خاطئة');return;} if(n.length<4){showToast('⚠ كلمة المرور قصيرة');return;} localStorage.setItem(ADM_K,n); document.getElementById('old-pw').value=''; document.getElementById('new-pw').value=''; showToast('✓ تم التغيير'); }
+function resetAll(){ if(!confirm('إعادة ضبط كاملة؟ لا يمكن التراجع.'))return; localStorage.removeItem(SK); PRODS=clone(DEFAULT_PRODUCTS); save(); renderAdmGrid(); updateAdmInfo(); showToast('✓ تمت إعادة الضبط'); }
+
+/* ── TOAST ── */
+let tt; function showToast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2800); }
+
+/* ── REVEAL ── */
+const ro=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:.1,rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('.reveal,.reveal-left').forEach(el=>ro.observe(el));
+
+/* ── NAVBAR ── */
+window.addEventListener('scroll',()=>document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60));
+
+/* ── CURSOR ── */
+const cur=document.getElementById('cursor'), rng=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;rng.style.left=rx+'px';rng.style.top=ry+'px';requestAnimationFrame(loop);})();
+
+/* ── URL TRIGGER & INIT ── */
+if(new URLSearchParams(window.location.search).get('admin')==='1') openAdmin();
+renderStore(); updateAuthUI();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SORA — STREETWEAR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #000; --neon: #39FF14;
+      --neon-dim: rgba(57,255,20,0.15); --neon-mid: rgba(57,255,20,0.4);
+      --white: #fff; --gray: #888;
+      --border-glass: rgba(255,255,255,0.08);
+      --font-head: 'Oswald', sans-serif; --font-mono: 'Space Mono', monospace;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--white); font-family: var(--font-head); overflow-x: hidden; cursor: none; }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999; mix-blend-mode: overlay; opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+    #cursor { width:12px;height:12px;background:var(--neon);border-radius:50%;position:fixed;pointer-events:none;z-index:10000;transform:translate(-50%,-50%);box-shadow:0 0 12px var(--neon),0 0 24px var(--neon); }
+    #cursor-ring { width:36px;height:36px;border:1px solid rgba(57,255,20,.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .15s ease; }
+    ::-webkit-scrollbar{width:3px} ::-webkit-scrollbar-track{background:#000} ::-webkit-scrollbar-thumb{background:var(--neon)}
+
+    /* NAVBAR */
+    nav { position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:rgba(0,0,0,.4);backdrop-filter:blur(20px);border-bottom:1px solid var(--border-glass);transition:all .3s; }
+    nav.scrolled { padding:12px 48px;background:rgba(0,0,0,.85); }
+    .nav-logo { font-size:28px;font-weight:700;letter-spacing:8px;text-transform:uppercase; }
+    .nav-logo span { color:var(--neon); }
+    .nav-links { display:flex;align-items:center;gap:36px;list-style:none; }
+    .nav-links a { color:var(--gray);text-decoration:none;font-size:13px;font-weight:500;letter-spacing:3px;text-transform:uppercase;transition:color .2s;position:relative; }
+    .nav-links a::after { content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--neon);transition:width .3s; }
+    .nav-links a:hover { color:var(--white); } .nav-links a:hover::after { width:100%; }
+    .nav-auth { display:flex;align-items:center;gap:16px; }
+    #auth-status { font-family:var(--font-mono);font-size:11px;color:var(--neon);letter-spacing:1px; }
+    .btn-nav { font-family:var(--font-head);font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:9px 22px;border:1px solid var(--neon);background:transparent;color:var(--neon);cursor:none;transition:all .25s;position:relative;overflow:hidden; }
+    .btn-nav::before { content:'';position:absolute;inset:0;background:var(--neon);transform:translateX(-101%);transition:transform .25s;z-index:-1; }
+    .btn-nav:hover { color:#000; } .btn-nav:hover::before { transform:translateX(0); }
+
+    /* HERO */
+    #hero { min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:120px 48px 60px;position:relative;overflow:hidden; }
+    .hero-bg-text { position:absolute;top:50%;right:-20px;transform:translateY(-50%);font-size:clamp(120px,22vw,340px);font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(57,255,20,.07);letter-spacing:-10px;text-transform:uppercase;pointer-events:none;user-select:none;white-space:nowrap; }
+    .hero-tag { font-family:var(--font-mono);font-size:11px;letter-spacing:5px;color:var(--neon);text-transform:uppercase;margin-bottom:20px;opacity:0;animation:fadeUp .8s .2s forwards; }
+    .hero-title { font-size:clamp(56px,10vw,140px);font-weight:700;line-height:.9;text-transform:uppercase;letter-spacing:-2px;margin-bottom:32px;opacity:0;animation:fadeUp .8s .4s forwards; }
+    .hero-title em { font-style:normal;color:var(--neon);text-shadow:0 0 40px rgba(57,255,20,.5); }
+    .hero-sub { font-family:var(--font-mono);font-size:13px;color:var(--gray);letter-spacing:1px;line-height:1.8;max-width:400px;margin-bottom:48px;opacity:0;animation:fadeUp .8s .6s forwards; }
+    .hero-cta { display:flex;gap:20px;align-items:center;opacity:0;animation:fadeUp .8s .8s forwards;flex-wrap:wrap; }
+    .btn-primary { font-size:13px;font-weight:600;letter-spacing:4px;text-transform:uppercase;padding:18px 48px;background:var(--neon);color:#000;border:none;cursor:none;transition:all .3s;box-shadow:0 0 30px rgba(57,255,20,.3); }
+    .btn-primary:hover { box-shadow:0 0 50px rgba(57,255,20,.6);transform:translateY(-2px); }
+    .hero-stats { position:absolute;right:48px;bottom:60px;display:flex;flex-direction:column;gap:24px;opacity:0;animation:fadeLeft .8s 1s forwards; }
+    .stat { text-align:right; } .stat-num { font-size:32px;font-weight:700;color:var(--neon); }
+    .stat-label { font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--gray);text-transform:uppercase; }
+    .hero-scroll { position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--gray);opacity:0;animation:fadeUp 1s 1.2s forwards; }
+    .scroll-line { width:1px;height:50px;background:linear-gradient(to bottom,var(--neon),transparent);animation:scrollPulse 2s infinite; }
+    @keyframes scrollPulse { 0%,100%{opacity:1;height:50px}50%{opacity:.3;height:30px} }
+
+    /* MARQUEE */
+    .marquee-section { padding:20px 0;border-top:1px solid var(--border-glass);border-bottom:1px solid var(--border-glass);overflow:hidden;background:var(--neon-dim); }
+    .marquee-track { display:flex;gap:48px;animation:marquee 20s linear infinite;width:max-content; }
+    .marquee-item { font-size:13px;font-weight:500;letter-spacing:5px;text-transform:uppercase;color:var(--neon);white-space:nowrap;display:flex;align-items:center;gap:48px; }
+    .marquee-item::after { content:'✦';font-size:8px; }
+    @keyframes marquee { from{transform:translateX(0)}to{transform:translateX(-50%)} }
+
+    /* SECTIONS */
+    section { padding:100px 48px; }
+    .section-label { font-family:var(--font-mono);font-size:11px;letter-spacing:5px;color:var(--neon);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:12px; }
+    .section-label::before { content:'';display:block;width:30px;height:1px;background:var(--neon); }
+    .section-title { font-size:clamp(36px,5vw,72px);font-weight:700;text-transform:uppercase;line-height:.95;letter-spacing:-1px;margin-bottom:60px; }
+    .reveal { opacity:0;transform:translateY(50px);transition:opacity .8s ease,transform .8s ease; }
+    .reveal.visible { opacity:1;transform:translateY(0); }
+    .reveal-left { opacity:0;transform:translateX(-50px);transition:opacity .8s ease,transform .8s ease; }
+    .reveal-left.visible { opacity:1;transform:translateX(0); }
+
+    /* PRODUCTS */
+    .products-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px; }
+    .product-card { background:#050505;position:relative;overflow:hidden;border:1px solid var(--border-glass);opacity:0;transform:translateY(40px);transition:opacity .6s ease,transform .6s ease,border-color .3s; }
+    .product-card.visible { opacity:1;transform:translateY(0); }
+    .product-card:hover { border-color:rgba(57,255,20,.3); }
+    .card-img-wrap { width:100%;aspect-ratio:3/4;overflow:hidden;position:relative;background:#0a0a0a; }
+    .card-img-wrap img { width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.25,.46,.45,.94);filter:grayscale(20%); }
+    .product-card:hover .card-img-wrap img { transform:scale(1.08);filter:grayscale(0%); }
+    .card-placeholder { width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d0d0d,#1a1a1a);transition:transform .6s; }
+    .product-card:hover .card-placeholder { transform:scale(1.04); }
+    .card-badge { position:absolute;top:16px;left:16px;font-family:var(--font-mono);font-size:10px;letter-spacing:2px;padding:5px 12px;background:var(--neon);color:#000;text-transform:uppercase;font-weight:700; }
+    .card-overlay { position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9) 0%,transparent 50%);pointer-events:none; }
+    .card-body { padding:24px; }
+    .card-category { font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--gray);text-transform:uppercase;margin-bottom:8px; }
+    .card-name { font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px; }
+    .card-desc { font-family:var(--font-mono);font-size:11px;color:var(--gray);line-height:1.7;margin-bottom:20px; }
+    .card-price { font-size:26px;font-weight:700;color:var(--neon);text-shadow:0 0 20px rgba(57,255,20,.5);margin-bottom:20px; }
+    .option-label { font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--gray);text-transform:uppercase;margin-bottom:10px; }
+    .size-tiles { display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap; }
+    .size-tile { font-family:var(--font-mono);font-size:11px;font-weight:700;padding:7px 12px;border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--gray);cursor:none;transition:all .2s;letter-spacing:1px; }
+    .size-tile:hover { border-color:var(--neon);color:var(--white); }
+    .size-tile.active { border-color:var(--neon);background:var(--neon-dim);color:var(--neon);box-shadow:0 0 12px rgba(57,255,20,.2); }
+    .color-tiles { display:flex;gap:10px;margin-bottom:24px; }
+    .color-tile { width:26px;height:26px;border-radius:50%;cursor:none;transition:all .2s;position:relative;border:2px solid transparent; }
+    .color-tile::after { content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid transparent;transition:border-color .2s; }
+    .color-tile.active::after { border-color:var(--neon); }
+    .color-tile:hover { transform:scale(1.2); }
+    .btn-order { width:100%;font-family:var(--font-head);font-size:13px;font-weight:600;letter-spacing:4px;text-transform:uppercase;padding:16px;background:transparent;border:1px solid var(--neon);color:var(--neon);cursor:none;position:relative;overflow:hidden;transition:all .3s;box-shadow:0 0 15px rgba(57,255,20,.15),inset 0 0 15px rgba(57,255,20,.05); }
+    .btn-order::before { content:'';position:absolute;inset:0;background:var(--neon);transform:translateY(101%);transition:transform .3s cubic-bezier(.23,1,.32,1); }
+    .btn-order span { position:relative;z-index:1; }
+    .btn-order:hover { color:#000;box-shadow:0 0 40px rgba(57,255,20,.4); }
+    .btn-order:hover::before { transform:translateY(0); }
+
+    /* CART */
+    #cart-overlay { position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .3s; }
+    #cart-overlay.open { opacity:1;pointer-events:all; }
+    .cart-modal { background:#080808;border:1px solid rgba(57,255,20,.3);max-width:460px;width:90%;padding:40px;position:relative;box-shadow:0 0 80px rgba(57,255,20,.1); }
+    .cart-close { position:absolute;top:20px;right:20px;background:none;border:none;color:var(--gray);font-size:24px;cursor:none;font-family:var(--font-mono);transition:color .2s; }
+    .cart-close:hover { color:var(--white); }
+    .cart-title { font-size:24px;font-weight:700;text-transform:uppercase;letter-spacing:4px;margin-bottom:8px; }
+    .cart-subtitle { font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--neon);text-transform:uppercase;margin-bottom:30px; }
+    .cart-divider { height:1px;background:var(--border-glass);margin:20px 0; }
+    .cart-row { display:flex;justify-content:space-between;align-items:center;margin-bottom:14px; }
+    .cart-row-label { font-family:var(--font-mono);font-size:11px;letter-spacing:2px;color:var(--gray);text-transform:uppercase; }
+    .cart-row-value { font-size:16px;font-weight:600; }
+    .cart-row-value.neon { color:var(--neon); }
+    .cart-total-row { display:flex;justify-content:space-between;align-items:center;margin-top:24px; }
+    .cart-total-label { font-size:18px;font-weight:600;text-transform:uppercase;letter-spacing:2px; }
+    .cart-total-price { font-size:32px;font-weight:700;color:var(--neon);text-shadow:0 0 20px rgba(57,255,20,.5); }
+    .btn-whatsapp { display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:28px;padding:18px;background:var(--neon);border:none;color:#000;font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;text-decoration:none;cursor:none;transition:all .3s;box-shadow:0 0 30px rgba(57,255,20,.3); }
+    .btn-whatsapp:hover { box-shadow:0 0 60px rgba(57,255,20,.6);transform:translateY(-2px); }
+    .wa-icon { width:20px;height:20px;flex-shrink:0; }
+
+    /* AUTH */
+    #auth-overlay { position:fixed;inset:0;z-index:6000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.9);backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .3s; }
+    #auth-overlay.open { opacity:1;pointer-events:all; }
+    .auth-modal { background:#060606;border:1px solid var(--border-glass);max-width:400px;width:90%;padding:48px 40px;position:relative; }
+    .auth-logo { font-size:36px;font-weight:700;letter-spacing:10px;text-transform:uppercase;text-align:center;margin-bottom:8px; }
+    .auth-logo span { color:var(--neon); }
+    .auth-tagline { font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--gray);text-align:center;text-transform:uppercase;margin-bottom:36px; }
+    .auth-input { width:100%;padding:14px 16px;background:rgba(255,255,255,.03);border:1px solid var(--border-glass);color:var(--white);font-family:var(--font-mono);font-size:13px;outline:none;margin-bottom:14px;transition:border-color .2s; }
+    .auth-input:focus { border-color:var(--neon); } .auth-input::placeholder { color:rgba(255,255,255,.2); }
+    .btn-auth { width:100%;padding:16px;background:var(--neon);border:none;color:#000;font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;cursor:none;margin-bottom:16px; }
+    .auth-note { font-family:var(--font-mono);font-size:10px;color:var(--gray);text-align:center; }
+    .auth-close { position:absolute;top:16px;right:16px;background:none;border:none;color:var(--gray);font-size:20px;cursor:none;font-family:var(--font-mono); }
+
+    /* ABOUT */
+    #about { display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center; }
+    .about-visual { aspect-ratio:3/4;overflow:hidden;background:#080808;border:1px solid var(--border-glass); }
+    .about-visual-inner { width:100%;height:100%;background:linear-gradient(135deg,rgba(57,255,20,.05) 0%,transparent 50%),repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(57,255,20,.02) 40px,rgba(57,255,20,.02) 41px);display:flex;align-items:center;justify-content:center; }
+    .about-visual-text { font-size:clamp(80px,12vw,180px);font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(57,255,20,.15);text-transform:uppercase;writing-mode:vertical-rl;letter-spacing:20px; }
+    .manifesto-text { font-size:clamp(18px,2.5vw,26px);font-weight:300;line-height:1.6;color:rgba(255,255,255,.75);margin-bottom:32px; }
+    .manifesto-text strong { color:var(--white);font-weight:700; } .manifesto-text em { color:var(--neon);font-style:normal; }
+
+    /* FOOTER */
+    footer { padding:60px 48px 40px;border-top:1px solid var(--border-glass);display:grid;grid-template-columns:1fr auto 1fr;gap:40px;align-items:start; }
+    .footer-logo { font-size:48px;font-weight:700;letter-spacing:12px;text-transform:uppercase;grid-column:2;text-align:center; }
+    .footer-logo span { color:var(--neon); }
+    .footer-tagline { font-family:var(--font-mono);font-size:10px;letter-spacing:4px;color:var(--gray);text-align:center;text-transform:uppercase;margin-top:8px; }
+    .footer-bottom { grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-top:40px;border-top:1px solid var(--border-glass);flex-wrap:wrap;gap:16px; }
+    .footer-copy { font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--gray);text-transform:uppercase; }
+    .footer-links { display:flex;gap:24px; }
+    .footer-links a { font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--gray);text-decoration:none;text-transform:uppercase;transition:color .2s; }
+    .footer-links a:hover { color:var(--neon); }
+
+    /* TOAST */
+    #toast { position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:#0a0a0a;border:1px solid var(--neon);color:var(--neon);font-family:var(--font-mono);font-size:12px;letter-spacing:2px;padding:14px 28px;z-index:18000;transition:transform .4s cubic-bezier(.23,1,.32,1);white-space:nowrap;box-shadow:0 0 30px rgba(57,255,20,.2); }
+    #toast.show { transform:translateX(-50%) translateY(0); }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeLeft { from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)} }
+
+    /* ════════════════════════════════════════
+       ADMIN PANEL
+    ════════════════════════════════════════ */
+    #admin-overlay { position:fixed;inset:0;z-index:15000;background:#000;opacity:0;pointer-events:none;transition:opacity .3s;overflow-y:auto; }
+    #admin-overlay.open { opacity:1;pointer-events:all; }
+    .admin-wrap { max-width:1100px;margin:0 auto;padding:36px 24px 100px; }
+
+    .admin-topbar { display:flex;align-items:center;justify-content:space-between;padding-bottom:28px;border-bottom:1px solid rgba(57,255,20,.15);margin-bottom:36px; }
+    .admin-logo-txt { font-size:20px;font-weight:700;letter-spacing:6px;text-transform:uppercase; }
+    .admin-logo-txt span { color:var(--neon); }
+    .admin-badge-lbl { font-family:var(--font-mono);font-size:10px;letter-spacing:3px;padding:4px 14px;border:1px solid var(--neon);color:var(--neon); }
+    .btn-back { font-family:var(--font-head);font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:10px 22px;border:1px solid rgba(255,255,255,.15);background:transparent;color:var(--gray);cursor:pointer;transition:all .2s; }
+    .btn-back:hover { color:var(--white);border-color:var(--white); }
+
+    /* Login screen */
+    #admin-login { max-width:380px;margin:60px auto;text-align:center; }
+    .adm-login-t { font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:6px;margin-bottom:6px; }
+    .adm-login-s { font-family:var(--font-mono);font-size:11px;color:var(--gray);letter-spacing:3px;margin-bottom:32px;text-transform:uppercase; }
+    .adm-inp { width:100%;padding:13px 15px;margin-bottom:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:var(--white);font-family:var(--font-mono);font-size:13px;outline:none;transition:border-color .2s; }
+    .adm-inp:focus { border-color:var(--neon); }
+    .adm-inp::placeholder { color:rgba(255,255,255,.2); }
+    .btn-adm-login { width:100%;padding:15px;background:var(--neon);border:none;color:#000;font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;cursor:pointer;margin-bottom:14px;transition:box-shadow .3s;box-shadow:0 0 20px rgba(57,255,20,.2); }
+    .btn-adm-login:hover { box-shadow:0 0 40px rgba(57,255,20,.5); }
+    .adm-login-note { font-family:var(--font-mono);font-size:10px;color:var(--gray); }
+
+    /* Dashboard */
+    #admin-dash { display:none; }
+    #admin-dash.on { display:block; }
+
+    /* Tabs */
+    .adm-tabs { display:flex;gap:2px;margin-bottom:32px;border-bottom:1px solid rgba(255,255,255,.06); }
+    .adm-tab { font-family:var(--font-head);font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:12px 22px;background:transparent;border:none;color:var(--gray);cursor:pointer;transition:all .2s;border-bottom:2px solid transparent;margin-bottom:-1px; }
+    .adm-tab:hover { color:var(--white); }
+    .adm-tab.on { color:var(--neon);border-bottom-color:var(--neon); }
+    .adm-panel { display:none; }
+    .adm-panel.on { display:block; }
+
+    .adm-section-h { font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:4px;margin-bottom:20px;color:var(--white);display:flex;align-items:center;gap:12px; }
+    .adm-section-h::after { content:'';flex:1;height:1px;background:rgba(255,255,255,.05); }
+
+    /* Product cards in admin */
+    .adm-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px; }
+    .adm-card { background:#090909;border:1px solid rgba(255,255,255,.06);padding:18px;transition:border-color .2s; }
+    .adm-card:hover { border-color:rgba(57,255,20,.15); }
+    .adm-card-top { display:flex;justify-content:space-between;align-items:center;margin-bottom:14px; }
+    .adm-card-name { font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:2px; }
+    .adm-card-btns { display:flex;gap:6px; }
+
+    /* Image upload box */
+    .adm-img-box { width:100%;height:110px;background:#0a0a0a;border:1px dashed rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;margin-bottom:12px;cursor:pointer;transition:border-color .2s;position:relative;overflow:hidden; }
+    .adm-img-box:hover { border-color:var(--neon); }
+    .adm-img-box img { width:100%;height:100%;object-fit:cover; }
+    .adm-img-lbl { font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--gray);text-transform:uppercase;text-align:center;pointer-events:none; }
+
+    /* Form elements */
+    .adm-f { margin-bottom:10px; }
+    .adm-f label { display:block;font-family:var(--font-mono);font-size:9px;letter-spacing:3px;color:var(--gray);text-transform:uppercase;margin-bottom:5px; }
+    .adm-f input,.adm-f textarea,.adm-f select { width:100%;padding:9px 11px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--white);font-family:var(--font-mono);font-size:11px;outline:none;transition:border-color .2s; }
+    .adm-f input:focus,.adm-f textarea:focus { border-color:var(--neon); }
+    .adm-f textarea { resize:vertical;min-height:54px; }
+    .adm-row { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+
+    /* Colors */
+    .colors-ed { display:flex;flex-direction:column;gap:6px;margin-bottom:8px; }
+    .c-row { display:flex;align-items:center;gap:7px; }
+    .c-row input[type=text] { flex:1;padding:7px 9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--white);font-family:var(--font-mono);font-size:11px;outline:none; }
+    .c-row input[type=text]:focus { border-color:var(--neon); }
+    .c-row input[type=color] { width:32px;height:32px;border:1px solid rgba(255,255,255,.1);background:transparent;padding:2px;cursor:pointer; }
+    .btn-rm { background:rgba(255,50,50,.1);border:1px solid rgba(255,50,50,.2);color:#ff5555;font-family:var(--font-mono);font-size:10px;padding:4px 8px;cursor:pointer; }
+    .btn-add-c { background:transparent;border:1px dashed rgba(57,255,20,.25);color:var(--neon);font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:7px;width:100%;cursor:pointer;transition:all .2s;margin-top:3px; }
+    .btn-add-c:hover { background:var(--neon-dim); }
+
+    /* Sizes */
+    .sizes-ed { display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px; }
+    .s-tag { display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:4px 9px; }
+    .s-tag span { font-family:var(--font-mono);font-size:10px;letter-spacing:2px; }
+    .s-tag button { background:none;border:none;color:rgba(255,80,80,.7);cursor:pointer;font-size:11px;line-height:1; }
+    .s-add { display:flex;gap:7px;margin-top:3px; }
+    .s-inp { flex:1;padding:7px 9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--white);font-family:var(--font-mono);font-size:11px;outline:none;text-transform:uppercase; }
+    .s-inp:focus { border-color:var(--neon); }
+    .btn-add-s { background:var(--neon-dim);border:1px solid var(--neon);color:var(--neon);font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:7px 14px;cursor:pointer; }
+    .btn-add-s:hover { background:var(--neon);color:#000; }
+
+    /* Buttons */
+    .btn-sv { font-family:var(--font-head);font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:10px 18px;background:var(--neon);border:none;color:#000;cursor:pointer;transition:all .2s; }
+    .btn-sv:hover { box-shadow:0 0 20px rgba(57,255,20,.4); }
+    .btn-dl { font-family:var(--font-head);font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:10px 18px;background:transparent;border:1px solid rgba(255,80,80,.35);color:#ff5555;cursor:pointer;transition:all .2s; }
+    .btn-dl:hover { background:rgba(255,80,80,.1); }
+    .btn-tg { font-family:var(--font-head);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:8px 14px;background:transparent;border:1px solid rgba(255,255,255,.12);color:var(--gray);cursor:pointer;transition:all .2s; }
+    .btn-tg.hidden-p { border-color:rgba(255,200,0,.3);color:rgba(255,200,0,.7); }
+    .btn-tg:hover { border-color:var(--white);color:var(--white); }
+
+    /* Settings */
+    .set-grid { display:grid;grid-template-columns:1fr 1fr;gap:20px; }
+    .set-card { background:#090909;border:1px solid rgba(255,255,255,.06);padding:22px; }
+    .set-title { font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:3px;margin-bottom:18px;color:var(--neon); }
+    .btn-set-sv { margin-top:14px;font-family:var(--font-head);font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:11px 24px;background:var(--neon);border:none;color:#000;cursor:pointer;transition:all .2s; }
+    .btn-set-sv:hover { box-shadow:0 0 20px rgba(57,255,20,.4); }
+    .dot { width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px; }
+    .dot.on { background:var(--neon);box-shadow:0 0 8px var(--neon); }
+
+    /* Add product form */
+    .add-form { background:#090909;border:1px solid rgba(57,255,20,.12);padding:26px;margin-bottom:20px; }
+    .add-form-title { font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:4px;margin-bottom:18px;color:var(--neon); }
+
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      nav{padding:16px 24px} nav.scrolled{padding:12px 24px} .nav-links{display:none}
+      #hero{padding:100px 24px 80px} .hero-stats{display:none}
+      section{padding:70px 24px} #about{grid-template-columns:1fr;gap:40px}
+      .about-visual{aspect-ratio:4/3;max-height:280px}
+      footer{grid-template-columns:1fr;text-align:center;padding:48px 24px 32px}
+      .footer-logo{grid-column:1} .footer-bottom{justify-content:center;flex-direction:column;text-align:center}
+      .products-grid{grid-template-columns:1fr} .cart-modal{padding:28px 24px}
+      .adm-grid{grid-template-columns:1fr} .set-grid{grid-template-columns:1fr} .adm-row{grid-template-columns:1fr}
+    }
+    @media(max-width:480px){.hero-title{font-size:48px}}
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════
+     ADMIN OVERLAY
+══════════════════════════════════════════════════ -->
+<div id="admin-overlay">
+  <div class="admin-wrap">
+
+    <div class="admin-topbar">
+      <div>
+        <div class="admin-logo-txt">SO<span>R</span>A <span style="font-size:12px;color:var(--gray);letter-spacing:4px">ADMIN</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <span class="admin-badge-lbl">لوحة التحكم</span>
+        <button class="btn-back" onclick="closeAdmin()">← العودة للمتجر</button>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="admin-login">
+      <div class="adm-login-t">SO<span style="color:var(--neon)">R</span>A</div>
+      <div class="adm-login-s">Admin Access</div>
+      <input class="adm-inp" type="password" id="adm-pass-inp" placeholder="كلمة المرور" />
+      <button class="btn-adm-login" onclick="adminLogin()">دخول</button>
+      <div class="adm-login-note">كلمة المرور الافتراضية: <strong style="color:var(--neon)">sora2026</strong></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="admin-dash">
+      <div class="adm-tabs">
+        <button class="adm-tab on" onclick="switchTab('products')">📦 المنتجات</button>
+        <button class="adm-tab" onclick="switchTab('add')">➕ منتج جديد</button>
+        <button class="adm-tab" onclick="switchTab('settings')">⚙️ الإعدادات</button>
+      </div>
+
+      <!-- TAB: PRODUCTS -->
+      <div class="adm-panel on" id="tab-products">
+        <div class="adm-section-h">إدارة المنتجات</div>
+        <div class="adm-grid" id="adm-products-grid"></div>
+      </div>
+
+      <!-- TAB: ADD -->
+      <div class="adm-panel" id="tab-add">
+        <div class="adm-section-h">إضافة منتج جديد</div>
+        <div class="add-form">
+          <div class="add-form-title">+ منتج جديد</div>
+          <!-- Image -->
+          <div class="adm-f">
+            <label>صورة المنتج</label>
+            <div class="adm-img-box" id="new-img-box" onclick="document.getElementById('new-img-file').click()">
+              <img id="new-img-preview" src="" style="display:none;width:100%;height:100%;object-fit:cover" />
+              <div id="new-img-lbl" class="adm-img-lbl">📷 اضغط لرفع صورة</div>
+              <input type="file" id="new-img-file" accept="image/*" style="display:none" onchange="prevNewImg(this)" />
+            </div>
+          </div>
+          <div class="adm-row">
+            <div class="adm-f"><label>اسم المنتج *</label><input type="text" id="n-name" placeholder="VOID OVERSIZED TEE" /></div>
+            <div class="adm-f"><label>الفئة</label><input type="text" id="n-cat" placeholder="T-Shirts" /></div>
+          </div>
+          <div class="adm-f"><label>الوصف</label><textarea id="n-desc" placeholder="وصف المنتج..."></textarea></div>
+          <div class="adm-row">
+            <div class="adm-f"><label>السعر (دج) *</label><input type="number" id="n-price" placeholder="8900" /></div>
+            <div class="adm-f"><label>السعر (€)</label><input type="number" id="n-eur" placeholder="59" /></div>
+          </div>
+          <div class="adm-f"><label>الشارة</label><input type="text" id="n-badge" placeholder="NEW DROP" /></div>
+          <!-- Colors -->
+          <div class="adm-f">
+            <label>الألوان</label>
+            <div class="colors-ed" id="n-colors-ed"></div>
+            <button class="btn-add-c" onclick="addNewColorRow()">+ إضافة لون</button>
+          </div>
+          <!-- Sizes -->
+          <div class="adm-f">
+            <label>المقاسات</label>
+            <div class="sizes-ed" id="n-sizes-ed"></div>
+            <div class="s-add">
+              <input class="s-inp" type="text" id="n-size-inp" placeholder="XL" maxlength="5" />
+              <button class="btn-add-s" onclick="addNewSize()">+ إضافة</button>
+            </div>
+          </div>
+          <button class="btn-sv" style="width:100%;padding:15px;font-size:13px" onclick="saveNewProduct()">حفظ المنتج ✓</button>
+        </div>
+      </div>
+
+      <!-- TAB: SETTINGS -->
+      <div class="adm-panel" id="tab-settings">
+        <div class="adm-section-h">إعدادات المتجر</div>
+        <div class="set-grid">
+          <div class="set-card">
+            <div class="set-title">📱 رقم واتساب البائع</div>
+            <div class="adm-f"><label>الرقم مع رمز الدولة</label><input class="adm-inp" type="text" id="wa-num-inp" style="padding:9px 11px;font-size:12px" /></div>
+            <button class="btn-set-sv" onclick="saveWaNum()">حفظ الرقم</button>
+          </div>
+          <div class="set-card">
+            <div class="set-title">🔐 تغيير كلمة المرور</div>
+            <div class="adm-f"><label>الحالية</label><input class="adm-inp" type="password" id="old-pw" style="padding:9px 11px;font-size:12px" placeholder="••••••" /></div>
+            <div class="adm-f"><label>الجديدة</label><input class="adm-inp" type="password" id="new-pw" style="padding:9px 11px;font-size:12px" placeholder="••••••" /></div>
+            <button class="btn-set-sv" onclick="changePass()">تغيير</button>
+          </div>
+          <div class="set-card">
+            <div class="set-title">ℹ️ حالة المتجر</div>
+            <p style="font-family:var(--font-mono);font-size:11px;color:var(--gray);line-height:2.2">
+              <span class="dot on"></span>المتجر: نشط<br>
+              <span class="dot on"></span>واتساب: مفعّل<br>
+              <span id="prod-count-lbl"></span>
+            </p>
+          </div>
+          <div class="set-card">
+            <div class="set-title">🗑️ إعادة الضبط</div>
+            <p style="font-family:var(--font-mono);font-size:11px;color:var(--gray);line-height:1.8;margin-bottom:14px">يحذف كل التعديلات ويعيد المنتجات الأصلية. لا يمكن التراجع.</p>
+            <button class="btn-dl" style="width:100%" onclick="resetAll()">⚠ إعادة الضبط الكاملة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     STORE FRONT
+══════════════════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-logo">SO<span>R</span>A</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#products">Collection</a></li>
+    <li><a href="#about">Manifesto</a></li>
+  </ul>
+  <div class="nav-auth">
+    <span id="auth-status"></span>
+    <button class="btn-nav" id="auth-btn" onclick="handleAuthBtn()">LOGIN</button>
+  </div>
+</nav>
+
+<div id="auth-overlay">
+  <div class="auth-modal">
+    <button class="auth-close" onclick="closeAuth()">✕</button>
+    <div class="auth-logo">SO<span>R</span>A</div>
+    <div class="auth-tagline">Enter the underground</div>
+    <input class="auth-input" type="text" id="auth-user" placeholder="USERNAME" autocomplete="off" />
+    <input class="auth-input" type="password" id="auth-pass" placeholder="PASSWORD" autocomplete="off" />
+    <button class="btn-auth" onclick="doLogin()">ACCESS GRANTED</button>
+    <div class="auth-note">Any credentials work · Data stored locally</div>
+  </div>
+</div>
+
+<section id="hero">
+  <div class="hero-bg-text">SORA</div>
+  <div class="hero-tag">SS26 Collection — Algiers Drop</div>
+  <h1 class="hero-title">Wear The<br><em>Void.</em></h1>
+  <p class="hero-sub">Engineered for those who exist between worlds.<br>Oversized silhouettes. Zero compromise.</p>
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">SHOP NOW</button>
+    <a href="#about" style="font-family:var(--font-mono);font-size:11px;letter-spacing:3px;color:var(--gray);text-decoration:none;text-transform:uppercase">Our Manifesto →</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">2K+</div><div class="stat-label">Pieces Dropped</div></div>
+    <div class="stat"><div class="stat-num">48H</div><div class="stat-label">توصيل</div></div>
+    <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Style Codes</div></div>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div>SCROLL</div>
+</section>
+
+<div class="marquee-section"><div class="marquee-track" id="marqueeTrack"></div></div>
+
+<section id="products">
+  <div class="section-label">SS26 Drop</div>
+  <h2 class="section-title reveal">The<br>Collection</h2>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<div id="cart-overlay">
+  <div class="cart-modal">
+    <button class="cart-close" onclick="closeCart()">✕</button>
+    <div class="cart-title">Order Summary</div>
+    <div class="cart-subtitle">SORA — Algiers Drop SS26</div>
+    <div class="cart-divider"></div>
+    <div class="cart-row"><span class="cart-row-label">المنتج</span><span class="cart-row-value" id="c-product">—</span></div>
+    <div class="cart-row"><span class="cart-row-label">المقاس</span><span class="cart-row-value neon" id="c-size">—</span></div>
+    <div class="cart-row"><span class="cart-row-label">اللون</span><span class="cart-row-value" id="c-color">—</span></div>
+    <div class="cart-row"><span class="cart-row-label">السعر</span><span class="cart-row-value" id="c-unit">—</span></div>
+    <div class="cart-divider"></div>
+    <div class="cart-total-row">
+      <span class="cart-total-label">المجموع</span>
+      <div style="text-align:right">
+        <div class="cart-total-price" id="c-total">—</div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:rgba(57,255,20,.5);letter-spacing:2px" id="c-total-eur"></div>
+      </div>
+    </div>
+    <a id="wa-btn" href="#" target="_blank" rel="noopener" class="btn-whatsapp">
+      <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.555 4.117 1.528 5.847L0 24l6.335-1.508A11.956 11.956 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.89 0-3.663-.5-5.2-1.376L2.8 21.8l1.21-4.087A9.956 9.956 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      تأكيد الطلب عبر واتساب
+    </a>
+  </div>
+</div>
+
+<section>
+  <div id="about">
+    <div class="about-visual reveal-left">
+      <div class="about-visual-inner"><div class="about-visual-text">SORA</div></div>
+    </div>
+    <div class="about-content reveal">
+      <div class="section-label">Our Manifesto</div>
+      <h2 class="section-title" style="margin-bottom:32px">Born<br>From<br>Noise</h2>
+      <p class="manifesto-text"><strong>SORA</strong> — Japanese for "sky." But not the kind you see from the ground. The sky from 3AM rooftops. From neon-lit alleyways. From the space <em>between what you are and what you're becoming.</em></p>
+      <p class="manifesto-text">We don't make clothes. We engineer <strong>armor for the misunderstood.</strong> Every dropped shoulder, every raw hem — a signal to those who know.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div></div>
+  <div>
+    <div class="footer-logo">SO<span>R</span>A</div>
+    <div class="footer-tagline">Sky is not the limit — it's the beginning</div>
+  </div>
+  <div></div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 SORA Streetwear Algeria. All rights reserved.</div>
+    <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Returns</a><a href="#">Contact</a></div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════ -->
+<script>
+/* ── DEFAULT DATA ── */
+const DEFAULT_PRODUCTS = [
+  { id:1, name:"VOID OVERSIZED TEE", category:"T-Shirts", desc:"400gsm heavyweight cotton. Pre-washed. Drop shoulder.", price:8900, priceEur:59, badge:"NEW DROP", hidden:false, image:null,
+    colors:[{name:"Pitch Black",hex:"#0a0a0a"},{name:"Bone White",hex:"#e8e4de"},{name:"Acid Green",hex:"#39FF14"},{name:"Washed Slate",hex:"#4a5568"}],
+    sizes:["S","M","L","XL","XXL"] },
+  { id:2, name:"GRAVITY BAGGY PANT", category:"Bottoms", desc:"Relaxed ripstop. Cargo utility pockets. Tapered ankle.", price:11900, priceEur:79, badge:"BESTSELLER", hidden:false, image:null,
+    colors:[{name:"Carbon",hex:"#1c1c1c"},{name:"Khaki Raw",hex:"#8b7d6b"},{name:"Ink Navy",hex:"#1a1f35"}],
+    sizes:["S","M","L","XL","XXL"] },
+  { id:3, name:"STATIC HOODIE", category:"Outerwear", desc:"French terry 500gsm. Tunnel pockets. Oversized hood.", price:14900, priceEur:99, badge:"LIMITED", hidden:false, image:null,
+    colors:[{name:"Blackout",hex:"#050505"},{name:"Storm Grey",hex:"#3d3d3d"},{name:"Neon Signal",hex:"#39FF14"}],
+    sizes:["S","M","L","XL","XXL"] },
+  { id:4, name:"CIPHER CARGO SHORT", category:"Bottoms", desc:"Parachute nylon. Six-pocket system. Elastic cuff.", price:9500, priceEur:63, badge:"SS26", hidden:false, image:null,
+    colors:[{name:"Bone",hex:"#d4cfc8"},{name:"Blacktop",hex:"#111111"},{name:"Bark Brown",hex:"#5c4a35"}],
+    sizes:["S","M","L","XL","XXL"] }
+];
+
+const SK = 'sora_products', SET_K = 'sora_settings', ADM_K = 'sora_admin_pass';
+let PRODS = load(); let CFG = loadCfg();
+let selState = {}; initSel();
+
+function load(){ try{ const r=localStorage.getItem(SK); return r?JSON.parse(r):clone(DEFAULT_PRODUCTS); }catch(e){return clone(DEFAULT_PRODUCTS);} }
+function save(){ localStorage.setItem(SK, JSON.stringify(PRODS)); }
+function loadCfg(){ try{ const r=localStorage.getItem(SET_K); return r?JSON.parse(r):{waNumber:'213549940864'}; }catch(e){return {waNumber:'213549940864'};} }
+function saveCfg(){ localStorage.setItem(SET_K, JSON.stringify(CFG)); }
+function getPass(){ return localStorage.getItem(ADM_K)||'sora2026'; }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function initSel(){ selState={}; PRODS.forEach(p=>{ selState[p.id]={size:null,color:p.colors[0]?.name||''}; }); }
+
+/* ── MARQUEE ── */
+(function(){
+  const items=["توصيل مجاني عبر الجزائر","SS26 DROP","OVERSIZED IS A PHILOSOPHY","SORA STREETWEAR","الدفع عند الاستلام","PREMIUM CUTS","URBAN BRUTALISM","أسعار بالدينار الجزائري"];
+  const t=document.getElementById('marqueeTrack');
+  t.innerHTML=[...items,...items,...items].map(x=>`<span class="marquee-item">${x}</span>`).join('');
+})();
+
+/* ── RENDER STORE ── */
+function renderStore(){
+  const g=document.getElementById('productsGrid'); g.innerHTML='';
+  PRODS.filter(p=>!p.hidden).forEach((p,i)=>{
+    const card=document.createElement('div');
+    card.className='product-card'; card.id=`card-${p.id}`; card.style.transitionDelay=`${i*.12}s`;
+    const imgHTML = p.image
+      ? `<img src="${p.image}" alt="${p.name}" />`
+      : `<div class="card-placeholder" style="background:linear-gradient(135deg,#0d0d0d,#1a1a1a,#0d0d0d)"><span style="font-family:'Oswald',sans-serif;font-size:48px;font-weight:700;color:rgba(57,255,20,.1);letter-spacing:4px;text-transform:uppercase">${p.name.slice(0,4)}</span></div>`;
+    const dots=p.colors.map((c,ci)=>`<div class="color-tile ${ci===0?'active':''}" style="background:${c.hex};border-color:${isDark(c.hex)?'#444':c.hex}" title="${c.name}" onclick="selColor(${p.id},${ci},this,'${c.name}')"></div>`).join('');
+    const szs=p.sizes.map(s=>`<button class="size-tile" onclick="selSize(${p.id},'${s}',this)">${s}</button>`).join('');
+    card.innerHTML=`
+      <div class="card-img-wrap">${imgHTML}<div class="card-badge">${p.badge}</div><div class="card-overlay"></div></div>
+      <div class="card-body">
+        <div class="card-category">${p.category}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-price">${p.price.toLocaleString('fr-DZ')} DZD <span style="font-size:15px;color:rgba(57,255,20,.55);margin-left:6px">/ €${p.priceEur}</span></div>
+        <div class="option-label">SIZE</div><div class="size-tiles">${szs}</div>
+        <div class="option-label">COLOR</div><div class="color-tiles">${dots}</div>
+        <button class="btn-order" onclick="openCart(${p.id})"><span>ORDER NOW</span></button>
+      </div>`;
+    g.appendChild(card);
+  });
+  document.querySelectorAll('.product-card').forEach(el=>ro.observe(el));
+}
+
+function isDark(hex){ const c=hex.replace('#',''); if(c.length<6)return true; const r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16); return (r*299+g*587+b*114)/1000<80; }
+
+/* ── SELECTION ── */
+function selSize(id,size,el){ selState[id].size=size; document.getElementById(`card-${id}`).querySelectorAll('.size-tile').forEach(t=>t.classList.remove('active')); el.classList.add('active'); }
+function selColor(id,idx,el,name){ selState[id].color=name; document.getElementById(`card-${id}`).querySelectorAll('.color-tile').forEach(t=>t.classList.remove('active')); el.classList.add('active'); }
+
+/* ── CART ── */
+function openCart(id){
+  const p=PRODS.find(x=>x.id===id), s=selState[id];
+  if(!s.size){ showToast('⚠ الرجاء اختيار المقاس أولاً'); return; }
+  const col=s.color||p.colors[0]?.name||'—';
+  document.getElementById('c-product').textContent=p.name;
+  document.getElementById('c-size').textContent=s.size;
+  document.getElementById('c-color').textContent=col;
+  document.getElementById('c-unit').textContent=`${p.price.toLocaleString('fr-DZ')} DZD / €${p.priceEur}`;
+  document.getElementById('c-total').textContent=`${p.price.toLocaleString('fr-DZ')} DZD`;
+  document.getElementById('c-total-eur').textContent=`≈ €${p.priceEur}`;
+  const msg=`مرحباً SORA 👋\nأريد طلب: *${p.name}*\nالمقاس: *${s.size}*\nاللون: *${col}*\nالسعر: *${p.price.toLocaleString('fr-DZ')} دج / €${p.priceEur}*\nشكراً!`;
+  document.getElementById('wa-btn').href=`https://wa.me/${CFG.waNumber}?text=${encodeURIComponent(msg)}`;
+  document.getElementById('cart-overlay').classList.add('open'); document.body.style.overflow='hidden';
+}
+function closeCart(){ document.getElementById('cart-overlay').classList.remove('open'); document.body.style.overflow=''; }
+document.getElementById('cart-overlay').addEventListener('click',function(e){if(e.target===this)closeCart();});
+
+/* ── CUSTOMER AUTH ── */
+function handleAuthBtn(){ if(localStorage.getItem('sora_user')){localStorage.removeItem('sora_user');updateAuthUI();showToast('✓ تم تسجيل الخروج');}else openAuth(); }
+function openAuth(){ document.getElementById('auth-overlay').classList.add('open'); document.body.style.overflow='hidden'; setTimeout(()=>document.getElementById('auth-user').focus(),300); }
+function closeAuth(){ document.getElementById('auth-overlay').classList.remove('open'); document.body.style.overflow=''; }
+function doLogin(){ const u=document.getElementById('auth-user').value.trim(); if(!u){showToast('⚠ أدخل اسم المستخدم');return;} localStorage.setItem('sora_user',u); closeAuth(); updateAuthUI(); showToast(`✓ مرحباً، ${u}`); }
+function updateAuthUI(){ const u=localStorage.getItem('sora_user'); document.getElementById('auth-status').textContent=u?`WELCOME, ${u.toUpperCase()}`:''; document.getElementById('auth-btn').textContent=u?'LOGOUT':'LOGIN'; }
+document.getElementById('auth-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('auth-overlay').addEventListener('click',function(e){if(e.target===this)closeAuth();});
+
+/* ── ADMIN ── */
+let admOn=false;
+function openAdmin(){
+  document.getElementById('admin-overlay').classList.add('open'); document.body.style.overflow='hidden';
+  if(admOn) showDash(); else{ document.getElementById('admin-login').style.display='block'; document.getElementById('admin-dash').classList.remove('on'); }
+}
+function closeAdmin(){ document.getElementById('admin-overlay').classList.remove('open'); document.body.style.overflow=''; renderStore(); initSel(); }
+function adminLogin(){ const p=document.getElementById('adm-pass-inp').value; if(p===getPass()){admOn=true;showDash();}else showToast('⚠ كلمة المرور خاطئة'); }
+document.getElementById('adm-pass-inp').addEventListener('keydown',e=>{if(e.key==='Enter')adminLogin();});
+function showDash(){ document.getElementById('admin-login').style.display='none'; document.getElementById('admin-dash').classList.add('on'); document.getElementById('wa-num-inp').value=CFG.waNumber; renderAdmGrid(); updateAdmInfo(); initNewForm(); }
+function switchTab(n){ document.querySelectorAll('.adm-tab').forEach(t=>t.classList.remove('on')); document.querySelectorAll('.adm-panel').forEach(p=>p.classList.remove('on')); document.querySelector(`.adm-tab[onclick="switchTab('${n}')"]`).classList.add('on'); document.getElementById(`tab-${n}`).classList.add('on'); }
+function updateAdmInfo(){ document.getElementById('prod-count-lbl').innerHTML=`<span class="dot on"></span>المنتجات: ${PRODS.length}`; }
+
+/* ── ADMIN PRODUCT GRID ── */
+function renderAdmGrid(){
+  const g=document.getElementById('adm-products-grid'); g.innerHTML='';
+  PRODS.forEach(p=>{
+    const card=document.createElement('div'); card.className='adm-card'; card.id=`ac-${p.id}`;
+    const imgPrev=p.image?`<img src="${p.image}" style="width:100%;height:100%;object-fit:cover" />`:`<div class="adm-img-lbl">📷 لا توجد صورة<br><small style="font-size:9px;margin-top:4px;display:block">اضغط لرفع صورة</small></div>`;
+    const colsHTML=p.colors.map((c,ci)=>`<div class="c-row" id="cr-${p.id}-${ci}"><input type="color" value="${c.hex}" onchange="updColor(${p.id},${ci},'hex',this.value)" /><input type="text" value="${c.name}" placeholder="اسم اللون" onchange="updColor(${p.id},${ci},'name',this.value)" /><button class="btn-rm" onclick="rmColor(${p.id},${ci})">✕</button></div>`).join('');
+    const szHTML=p.sizes.map(s=>`<div class="s-tag"><span>${s}</span><button onclick="rmSize(${p.id},'${s}')">✕</button></div>`).join('');
+    card.innerHTML=`
+      <div class="adm-card-top"><div class="adm-card-name">${p.name}</div><div class="adm-card-btns"><button class="btn-tg ${p.hidden?'hidden-p':''}" onclick="togProd(${p.id})">${p.hidden?'إظهار':'إخفاء'}</button><button class="btn-dl" onclick="delProd(${p.id})">حذف</button></div></div>
+      <div class="adm-img-box" onclick="document.getElementById('ifile-${p.id}').click()">${imgPrev}<input type="file" id="ifile-${p.id}" accept="image/*" style="display:none" onchange="upImg(${p.id},this)" /></div>
+      <div class="adm-row"><div class="adm-f"><label>الاسم</label><input type="text" value="${p.name}" onchange="updF(${p.id},'name',this.value)" /></div><div class="adm-f"><label>الفئة</label><input type="text" value="${p.category}" onchange="updF(${p.id},'category',this.value)" /></div></div>
+      <div class="adm-f"><label>الوصف</label><textarea onchange="updF(${p.id},'desc',this.value)">${p.desc}</textarea></div>
+      <div class="adm-row"><div class="adm-f"><label>السعر (دج)</label><input type="number" value="${p.price}" onchange="updF(${p.id},'price',+this.value)" /></div><div class="adm-f"><label>السعر (€)</label><input type="number" value="${p.priceEur}" onchange="updF(${p.id},'priceEur',+this.value)" /></div></div>
+      <div class="adm-f"><label>الشارة</label><input type="text" value="${p.badge}" onchange="updF(${p.id},'badge',this.value)" /></div>
+      <div class="adm-f"><label>الألوان</label><div class="colors-ed" id="ced-${p.id}">${colsHTML}</div><button class="btn-add-c" onclick="addColorToProd(${p.id})">+ إضافة لون</button></div>
+      <div class="adm-f"><label>المقاسات</label><div class="sizes-ed" id="sed-${p.id}">${szHTML}</div><div class="s-add"><input class="s-inp" type="text" id="sinp-${p.id}" placeholder="XS" maxlength="5" /><button class="btn-add-s" onclick="addSizeToProd(${p.id})">+ إضافة</button></div></div>
+      <button class="btn-sv" style="width:100%;margin-top:6px" onclick="saveProd(${p.id})">حفظ التعديلات ✓</button>`;
+    g.appendChild(card);
+  });
+}
+
+/* ── PRODUCT OPERATIONS ── */
+function upImg(id,input){ const f=input.files[0]; if(!f)return; const r=new FileReader(); r.onload=e=>{ const p=PRODS.find(x=>x.id===id); if(p)p.image=e.target.result; const box=input.parentElement; box.innerHTML=`<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover" /><input type="file" id="ifile-${id}" accept="image/*" style="display:none" onchange="upImg(${id},this)" />`; showToast('✓ تم رفع الصورة'); }; r.readAsDataURL(f); }
+function updF(id,field,val){ const p=PRODS.find(x=>x.id===id); if(p)p[field]=val; }
+function updColor(id,ci,prop,val){ const p=PRODS.find(x=>x.id===id); if(p&&p.colors[ci])p.colors[ci][prop]=val; }
+function rmColor(id,ci){ const p=PRODS.find(x=>x.id===id); if(p){p.colors.splice(ci,1); renderAdmGrid();} }
+function addColorToProd(id){ const p=PRODS.find(x=>x.id===id); if(p){p.colors.push({name:'لون جديد',hex:'#ffffff'}); renderAdmGrid(); showToast('تمت الإضافة — اضغط حفظ');} }
+function rmSize(id,s){ const p=PRODS.find(x=>x.id===id); if(p){p.sizes=p.sizes.filter(x=>x!==s); renderAdmGrid();} }
+function addSizeToProd(id){ const inp=document.getElementById(`sinp-${id}`), v=inp.value.trim().toUpperCase(); if(!v)return; const p=PRODS.find(x=>x.id===id); if(p&&!p.sizes.includes(v)){p.sizes.push(v); inp.value=''; renderAdmGrid();}else showToast('⚠ المقاس موجود'); }
+function saveProd(id){ save(); showToast('✓ تم الحفظ بنجاح'); }
+function togProd(id){ const p=PRODS.find(x=>x.id===id); if(p){p.hidden=!p.hidden; save(); renderAdmGrid(); updateAdmInfo(); showToast(p.hidden?'⚠ تم الإخفاء':'✓ تم الإظهار');} }
+function delProd(id){ if(!confirm('حذف هذا المنتج نهائياً؟'))return; PRODS=PRODS.filter(x=>x.id!==id); save(); renderAdmGrid(); updateAdmInfo(); showToast('🗑 تم الحذف'); }
+
+/* ── NEW PRODUCT ── */
+let nImg=null, nColors=[{name:'Pitch Black',hex:'#0a0a0a'}], nSizes=['S','M','L','XL','XXL'];
+function initNewForm(){ nImg=null; nColors=[{name:'Pitch Black',hex:'#0a0a0a'}]; nSizes=['S','M','L','XL','XXL']; document.getElementById('new-img-preview').style.display='none'; document.getElementById('new-img-lbl').style.display='block'; renderNCols(); renderNSizes(); }
+function prevNewImg(input){ const f=input.files[0]; if(!f)return; const r=new FileReader(); r.onload=e=>{nImg=e.target.result; const img=document.getElementById('new-img-preview'); img.src=e.target.result; img.style.display='block'; document.getElementById('new-img-lbl').style.display='none';}; r.readAsDataURL(f); }
+function renderNCols(){ document.getElementById('n-colors-ed').innerHTML=nColors.map((c,i)=>`<div class="c-row"><input type="color" value="${c.hex}" onchange="nColors[${i}].hex=this.value" /><input type="text" value="${c.name}" placeholder="اسم اللون" onchange="nColors[${i}].name=this.value" /><button class="btn-rm" onclick="nColors.splice(${i},1);renderNCols()">✕</button></div>`).join(''); }
+function renderNSizes(){ document.getElementById('n-sizes-ed').innerHTML=nSizes.map(s=>`<div class="s-tag"><span>${s}</span><button onclick="nSizes=nSizes.filter(x=>x!=='${s}');renderNSizes()">✕</button></div>`).join(''); }
+function addNewColorRow(){ nColors.push({name:'لون جديد',hex:'#ffffff'}); renderNCols(); }
+function addNewSize(){ const inp=document.getElementById('n-size-inp'), v=inp.value.trim().toUpperCase(); if(!v)return; if(!nSizes.includes(v)){nSizes.push(v); inp.value=''; renderNSizes();}else showToast('⚠ موجود'); }
+function saveNewProduct(){
+  const name=document.getElementById('n-name').value.trim();
+  const price=+document.getElementById('n-price').value;
+  if(!name||!price){showToast('⚠ أدخل الاسم والسعر');return;}
+  if(!nColors.length){showToast('⚠ أضف لوناً');return;}
+  if(!nSizes.length){showToast('⚠ أضف مقاساً');return;}
+  PRODS.push({ id:Date.now(), name:name.toUpperCase(), category:document.getElementById('n-cat').value.trim()||'General', desc:document.getElementById('n-desc').value.trim(), price, priceEur:+document.getElementById('n-eur').value||0, badge:(document.getElementById('n-badge').value.trim()||'NEW').toUpperCase(), hidden:false, image:nImg, colors:clone(nColors), sizes:[...nSizes] });
+  save(); showToast(`✓ تمت إضافة "${name}"`); switchTab('products'); renderAdmGrid(); updateAdmInfo();
+  ['n-name','n-cat','n-desc','n-price','n-eur','n-badge'].forEach(id=>document.getElementById(id).value='');
+  initNewForm();
+}
+
+/* ── SETTINGS ── */
+function saveWaNum(){ const n=document.getElementById('wa-num-inp').value.trim().replace(/\D/g,''); if(!n){showToast('⚠ رقم غير صحيح');return;} CFG.waNumber=n; saveCfg(); showToast('✓ تم حفظ الرقم: '+n); }
+function changePass(){ const o=document.getElementById('old-pw').value, n=document.getElementById('new-pw').value; if(o!==getPass()){showToast('⚠ كلمة المرور الحالية خاطئة');return;} if(n.length<4){showToast('⚠ كلمة المرور قصيرة');return;} localStorage.setItem(ADM_K,n); document.getElementById('old-pw').value=''; document.getElementById('new-pw').value=''; showToast('✓ تم التغيير'); }
+function resetAll(){ if(!confirm('إعادة ضبط كاملة؟ لا يمكن التراجع.'))return; localStorage.removeItem(SK); PRODS=clone(DEFAULT_PRODUCTS); save(); renderAdmGrid(); updateAdmInfo(); showToast('✓ تمت إعادة الضبط'); }
+
+/* ── TOAST ── */
+let tt; function showToast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2800); }
+
+/* ── REVEAL ── */
+const ro=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:.1,rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('.reveal,.reveal-left').forEach(el=>ro.observe(el));
+
+/* ── NAVBAR ── */
+window.addEventListener('scroll',()=>document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60));
+
+/* ── CURSOR ── */
+const cur=document.getElementById('cursor'), rng=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;rng.style.left=rx+'px';rng.style.top=ry+'px';requestAnimationFrame(loop);})();
+
+/* ── URL TRIGGER & INIT ── */
+if(new URLSearchParams(window.location.search).get('admin')==='1') openAdmin();
+renderStore(); updateAuthUI();
+</script>
+</body>
+</html>
